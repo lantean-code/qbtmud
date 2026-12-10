@@ -264,6 +264,7 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
             var target = RenderPage("ThemeId", new List<ThemeCatalogItem> { theme });
 
             var fontField = FindComponentByTestId<MudAutocomplete<string>>(target, "ThemeDetailFont");
+            fontField.Instance.OpenOnFocus.Should().BeTrue();
             await target.InvokeAsync(() => fontField.Instance.ValueChanged.InvokeAsync("Nunito Sans"));
 
             var saveButton = FindComponentByTestId<MudIconButton>(target, "ThemeDetailSave");

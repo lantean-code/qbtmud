@@ -36,6 +36,7 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
 
             var autocomplete = component.FindComponent<MudAutocomplete<string>>();
             autocomplete.Instance.GetState(x => x.Error).Should().BeFalse();
+            autocomplete.Instance.OpenOnFocus.Should().BeTrue();
             autocomplete.Instance.Adornment.Should().Be(Adornment.End);
             autocomplete.Instance.AdornmentIcon.Should().Be(Icons.Material.Filled.FolderOpen);
         }
