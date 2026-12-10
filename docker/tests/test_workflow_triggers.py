@@ -12,6 +12,30 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class WorkflowTriggerTests(unittest.TestCase):
+    def test_supplemental_verification_is_manual_and_has_no_publication_steps(self):
+        workflow = (ROOT / ".github/workflows/verify-release-3.2.0.yml").read_text(encoding="utf-8")
+        trigger = workflow.split("on:\n", 1)[1].split("permissions:", 1)[0]
+        self.assertEqual(trigger.strip(), "workflow_dispatch:")
+        self.assertIn("github.ref_name == github.event.repository.default_branch", workflow)
+        self.assertEqual(workflow.count("GH_TOKEN:"), 1)
+        record = workflow.split("      - name: Verify existing archive checksums and record separate evidence\n", 1)[1].split("      - ", 1)[0]
+        self.assertIn("GH_TOKEN: ${{ github.token }}", record)
+        self.assertEqual(workflow.count("persist-credentials: false"), 2)
+        self.assertNotIn("release create", workflow)
+        self.assertNotIn("release upload", workflow)
+        self.assertNotIn("release edit", workflow)
+        self.assertNotIn("docker push", workflow)
+        self.assertLess(workflow.index("dotnet test "), workflow.index("--base '3.2.0^'"))
+        self.assertLess(workflow.index("--base '3.2.0^'"), workflow.index("release_verification.py record"))
+        self.assertLess(workflow.index("release_verification.py record"), workflow.index("name: release-3.2.0-verification\n"))
+
+    def test_supplemental_workload_install_uses_the_same_sdk_context_as_the_build(self):
+        workflow = (ROOT / ".github/workflows/verify-release-3.2.0.yml").read_text(encoding="utf-8")
+        for step_name in ("Install WASM workload", "Build the unchanged release with supplementary tests", "Test the tagged source"):
+            with self.subTest(step=step_name):
+                step = workflow.split("      - name: " + step_name + "\n", 1)[1].split("      - ", 1)[0]
+                self.assertIn("working-directory: source", step)
+
     def test_container_publication_subscribes_only_to_stable_release_activity(self):
         workflow = (ROOT / ".github/workflows/container-publish.yml").read_text(encoding="utf-8")
         trigger = re.search(r"^  release:\s*\n    types: \[([^\]]+)\]", workflow, re.MULTILINE)

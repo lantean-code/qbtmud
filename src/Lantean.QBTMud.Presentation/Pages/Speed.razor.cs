@@ -162,6 +162,7 @@ namespace Lantean.QBTMud.Pages
                 ShowLegend = false,
                 XAxisLines = true,
                 YAxisToStringFunc = value => FormatBytesPerSecond(value, _currentUnit),
+                YAxisTicks = 20,
                 MaxNumYAxisTicks = 6,
                 LineStrokeWidth = 2,
                 TimeLabelSpacing = _timeLabelSpacing,
