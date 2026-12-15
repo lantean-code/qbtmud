@@ -2,121 +2,136 @@
 @using QBittorrent.ApiClient.Models
 @using Lantean.QBTMud.Components.UI
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "When adding a torrent")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "When adding a torrent")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudSelect T="TorrentContentLayout" Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent content layout:")" Value="TorrentContentLayout" ValueChanged="TorrentContentLayoutChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentContentLayout")">
-                    <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.Original">@LanguageLocalizer.Translate("OptionsDialog", "Original")</MudSelectItem>
-                    <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.Subfolder">@LanguageLocalizer.Translate("OptionsDialog", "Create subfolder")</MudSelectItem>
-                    <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.NoSubfolder">@LanguageLocalizer.Translate("OptionsDialog", "Don't create subfolder")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent content layout:")" Context="searchLabel">
+                    <MudSelect T="TorrentContentLayout" Label="@searchLabel" Value="TorrentContentLayout" ValueChanged="TorrentContentLayoutChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentContentLayout")">
+                        <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.Original">@LanguageLocalizer.Translate("OptionsDialog", "Original")</MudSelectItem>
+                        <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.Subfolder">@LanguageLocalizer.Translate("OptionsDialog", "Create subfolder")</MudSelectItem>
+                        <MudSelectItem T="TorrentContentLayout" Value="TorrentContentLayout.NoSubfolder">@LanguageLocalizer.Translate("OptionsDialog", "Don't create subfolder")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Add to top of queue")" Value="AddToTopOfQueue" ValueChanged="AddToTopOfQueueChanged" data-test-id="@TestIdHelper.For("AddToTopOfQueue")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Add to top of queue")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AddToTopOfQueue" ValueChanged="AddToTopOfQueueChanged" data-test-id="@TestIdHelper.For("AddToTopOfQueue")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Do not start the download automatically")" Value="AddStoppedEnabled" ValueChanged="AddStoppedEnabledChanged" data-test-id="@TestIdHelper.For("AddStoppedEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Do not start the download automatically")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AddStoppedEnabled" ValueChanged="AddStoppedEnabledChanged" data-test-id="@TestIdHelper.For("AddStoppedEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="StopCondition" Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent stop condition:")" Value="TorrentStopCondition" ValueChanged="TorrentStopConditionChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentStopCondition")">
-                    <MudSelectItem T="StopCondition" Value="StopCondition.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
-                    <MudSelectItem T="StopCondition" Value="StopCondition.MetadataReceived">@LanguageLocalizer.Translate("OptionsDialog", "Metadata received")</MudSelectItem>
-                    <MudSelectItem T="StopCondition" Value="StopCondition.FilesChecked">@LanguageLocalizer.Translate("OptionsDialog", "Files checked")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent stop condition:")" Context="searchLabel">
+                    <MudSelect T="StopCondition" Label="@searchLabel" Value="TorrentStopCondition" ValueChanged="TorrentStopConditionChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentStopCondition")">
+                        <MudSelectItem T="StopCondition" Value="StopCondition.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
+                        <MudSelectItem T="StopCondition" Value="StopCondition.MetadataReceived">@LanguageLocalizer.Translate("OptionsDialog", "Metadata received")</MudSelectItem>
+                        <MudSelectItem T="StopCondition" Value="StopCondition.FilesChecked">@LanguageLocalizer.Translate("OptionsDialog", "Files checked")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="AutoDeleteMode" Label="@LanguageLocalizer.Translate("OptionsDialog", "Delete .torrent files afterwards")" Value="AutoDeleteMode" ValueChanged="AutoDeleteModeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("AutoDeleteMode")">
-                    <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.Never">@LanguageLocalizer.Translate("AutomatedRssDownloader", "Never")</MudSelectItem>
-                    <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.IfAdded">@LanguageLocalizer.Translate("AppDownloadsOptions", "If added")</MudSelectItem>
-                    <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.Always">@LanguageLocalizer.Translate("AutomatedRssDownloader", "Always")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Delete .torrent files afterwards")" Context="searchLabel">
+                    <MudSelect T="AutoDeleteMode" Label="@searchLabel" Value="AutoDeleteMode" ValueChanged="AutoDeleteModeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("AutoDeleteMode")">
+                        <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.Never">@LanguageLocalizer.Translate("AutomatedRssDownloader", "Never")</MudSelectItem>
+                        <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.IfAdded">@LanguageLocalizer.Translate("AppDownloadsOptions", "If added")</MudSelectItem>
+                        <MudSelectItem T="AutoDeleteMode" Value="AutoDeleteMode.Always">@LanguageLocalizer.Translate("AutomatedRssDownloader", "Always")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Files")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Files")" Class="ml-4 mr-4 mb-4">
     <MudCardContent>
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Pre-allocate disk space for all files")" Value="PreallocateAll" ValueChanged="PreallocateAllChanged" data-test-id="@TestIdHelper.For("PreallocateAll")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Pre-allocate disk space for all files")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="PreallocateAll" ValueChanged="PreallocateAllChanged" data-test-id="@TestIdHelper.For("PreallocateAll")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Append .!qB extension to incomplete files")" Value="IncompleteFilesExt" ValueChanged="IncompleteFilesExtChanged" data-test-id="@TestIdHelper.For("IncompleteFilesExt")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Append .!qB extension to incomplete files")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="IncompleteFilesExt" ValueChanged="IncompleteFilesExtChanged" data-test-id="@TestIdHelper.For("IncompleteFilesExt")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("HttpServer", "Saving Management")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("HttpServer", "Saving Management")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudSelect T="bool" Label="@LanguageLocalizer.Translate("OptionsDialog", "Default Torrent Management Mode:")" Value="AutoTmmEnabled" ValueChanged="AutoTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("AutoTmmEnabled")">
-                    <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Manual")</MudSelectItem>
-                    <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Automatic")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Default Torrent Management Mode:")" Context="searchLabel">
+                    <MudSelect T="bool" Label="@searchLabel" Value="AutoTmmEnabled" ValueChanged="AutoTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("AutoTmmEnabled")">
+                        <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Manual")</MudSelectItem>
+                        <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Automatic")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="bool" Label="@LanguageLocalizer.Translate("OptionsDialog", "When Torrent Category changed:")" Value="TorrentChangedTmmEnabled" ValueChanged="TorrentChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentChangedTmmEnabled")">
-                    <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate torrent")</MudSelectItem>
-                    <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch torrent to Manual Mode")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When Torrent Category changed:")" Context="searchLabel">
+                    <MudSelect T="bool" Label="@searchLabel" Value="TorrentChangedTmmEnabled" ValueChanged="TorrentChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("TorrentChangedTmmEnabled")">
+                        <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate torrent")</MudSelectItem>
+                        <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch torrent to Manual Mode")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="bool" Label="@LanguageLocalizer.Translate("OptionsDialog", "When Default Save Path changed:")" Value="SavePathChangedTmmEnabled" ValueChanged="SavePathChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("SavePathChangedTmmEnabled")">
-                    <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate affected torrents")</MudSelectItem>
-                    <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch affected torrents to Manual Mode")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When Default Save Path changed:")" Context="searchLabel">
+                    <MudSelect T="bool" Label="@searchLabel" Value="SavePathChangedTmmEnabled" ValueChanged="SavePathChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("SavePathChangedTmmEnabled")">
+                        <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate affected torrents")</MudSelectItem>
+                        <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch affected torrents to Manual Mode")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="bool" Label="@LanguageLocalizer.Translate("OptionsDialog", "When Category Save Path changed:")" Value="CategoryChangedTmmEnabled" ValueChanged="CategoryChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("CategoryChangedTmmEnabled")">
-                    <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate affected torrents")</MudSelectItem>
-                    <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch affected torrents to Manual Mode")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When Category Save Path changed:")" Context="searchLabel">
+                    <MudSelect T="bool" Label="@searchLabel" Value="CategoryChangedTmmEnabled" ValueChanged="CategoryChangedTmmEnabledChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("CategoryChangedTmmEnabled")">
+                        <MudSelectItem Value="true">@LanguageLocalizer.Translate("OptionsDialog", "Relocate affected torrents")</MudSelectItem>
+                        <MudSelectItem Value="false">@LanguageLocalizer.Translate("OptionsDialog", "Switch affected torrents to Manual Mode")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use Category paths in Manual Mode")" Value="UseSubcategories" ValueChanged="UseSubcategoriesChanged" data-test-id="@TestIdHelper.For("UseSubcategories")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use Category paths in Manual Mode")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="UseSubcategories" ValueChanged="UseSubcategoriesChanged" data-test-id="@TestIdHelper.For("UseSubcategories")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <PathAutocomplete Label="@LanguageLocalizer.Translate("OptionsDialog", "Default Save Path:")"
-                                  Value="@SavePath"
-                                  ValueChanged="@(value => SavePathChanged(value ?? string.Empty))"
-                                  Mode="DirectoryContentMode.Directories"
-                                  Immediate="true"
-                                  DebounceInterval="300"
-                                  data-test-id="@TestIdHelper.For("SavePath")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Default Save Path:")" Context="searchLabel">
+                    <PathAutocomplete Label="@searchLabel"
+                                      Value="@SavePath"
+                                      ValueChanged="@(value => SavePathChanged(value ?? string.Empty))"
+                                      Mode="DirectoryContentMode.Directories"
+                                      Immediate="true"
+                                      DebounceInterval="300"
+                                      data-test-id="@TestIdHelper.For("SavePath")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
                 <MudGrid>
                     <MudItem xs="12" sm="6" md="3">
-                        <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Keep incomplete torrents in:")" Value="TempPathEnabled" ValueChanged="TempPathEnabledChanged" data-test-id="@TestIdHelper.For("TempPathEnabled")" />
+                        <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Keep incomplete torrents in:")" Context="searchLabel">
+                            <FieldSwitch Label="@searchLabel" Value="TempPathEnabled" ValueChanged="TempPathEnabledChanged" data-test-id="@TestIdHelper.For("TempPathEnabled")" />
+                        </SettingsSearchField>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="9">
-                        <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                          Value="@TempPath"
-                                          ValueChanged="@(value => TempPathChanged(value ?? string.Empty))"
-                                          Mode="DirectoryContentMode.Directories"
-                                          Disabled="@(TempPathEnabled != true)"
-                                          Immediate="true"
-                                          DebounceInterval="300"
-                                          data-test-id="@TestIdHelper.For("TempPath")" />
+                        <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                            <PathAutocomplete Label="@searchLabel"
+                                              Value="@TempPath"
+                                              ValueChanged="@(value => TempPathChanged(value ?? string.Empty))"
+                                              Mode="DirectoryContentMode.Directories"
+                                              Disabled="@(TempPathEnabled != true)"
+                                              Immediate="true"
+                                              DebounceInterval="300"
+                                              data-test-id="@TestIdHelper.For("TempPath")" />
+                        </SettingsSearchField>
                     </MudItem>
                 </MudGrid>
             </MudItem>
@@ -125,34 +140,42 @@
                 <MudItem xs="12">
                     <MudGrid>
                         <MudItem xs="12" sm="6" md="3">
-                            <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Copy .torrent files to:")" Value="ExportDirEnabled" ValueChanged="ExportDirEnabledChanged" data-test-id="@TestIdHelper.For("ExportDirEnabled")" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Copy .torrent files to:")" Context="searchLabel">
+                                <FieldSwitch Label="@searchLabel" Value="ExportDirEnabled" ValueChanged="ExportDirEnabledChanged" data-test-id="@TestIdHelper.For("ExportDirEnabled")" />
+                            </SettingsSearchField>
                         </MudItem>
                         <MudItem xs="12" sm="6" md="9">
-                            <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                              Value="@ExportDir"
-                                              ValueChanged="@(value => ExportDirChanged(value ?? string.Empty))"
-                                              Mode="DirectoryContentMode.Directories"
-                                              Disabled="@(!ExportDirEnabled)"
-                                              Immediate="true"
-                                              DebounceInterval="300"
-                                              data-test-id="@TestIdHelper.For("ExportDir")" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                <PathAutocomplete Label="@searchLabel"
+                                                  Value="@ExportDir"
+                                                  ValueChanged="@(value => ExportDirChanged(value ?? string.Empty))"
+                                                  Mode="DirectoryContentMode.Directories"
+                                                  Disabled="@(!ExportDirEnabled)"
+                                                  Immediate="true"
+                                                  DebounceInterval="300"
+                                                  data-test-id="@TestIdHelper.For("ExportDir")" />
+                            </SettingsSearchField>
                         </MudItem>
                     </MudGrid>
                 </MudItem>
                 <MudItem xs="12">
                     <MudGrid>
                         <MudItem xs="12" sm="6" md="3">
-                            <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Copy .torrent files for finished downloads to:")" Value="ExportDirFinEnabled" ValueChanged="ExportDirFinEnabledChanged" data-test-id="@TestIdHelper.For("ExportDirFinEnabled")" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Copy .torrent files for finished downloads to:")" Context="searchLabel">
+                                <FieldSwitch Label="@searchLabel" Value="ExportDirFinEnabled" ValueChanged="ExportDirFinEnabledChanged" data-test-id="@TestIdHelper.For("ExportDirFinEnabled")" />
+                            </SettingsSearchField>
                         </MudItem>
                         <MudItem xs="12" sm="6" md="9">
-                            <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                              Value="@ExportDirFin"
-                                              ValueChanged="@(value => ExportDirFinChanged(value ?? string.Empty))"
-                                              Mode="DirectoryContentMode.Directories"
-                                              Disabled="@(!ExportDirFinEnabled)"
-                                              Immediate="true"
-                                              DebounceInterval="300"
-                                              data-test-id="@TestIdHelper.For("ExportDirFin")" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                <PathAutocomplete Label="@searchLabel"
+                                                  Value="@ExportDirFin"
+                                                  ValueChanged="@(value => ExportDirFinChanged(value ?? string.Empty))"
+                                                  Mode="DirectoryContentMode.Directories"
+                                                  Disabled="@(!ExportDirFinEnabled)"
+                                                  Immediate="true"
+                                                  DebounceInterval="300"
+                                                  data-test-id="@TestIdHelper.For("ExportDirFin")" />
+                            </SettingsSearchField>
                         </MudItem>
                     </MudGrid>
                 </MudItem>
@@ -160,31 +183,36 @@
             else
             {
                 <MudItem xs="12">
-                    <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Store backup .torrent file")" Value="TorrentFilesBackupEnabled" ValueChanged="TorrentFilesBackupEnabledChanged" data-test-id="@TestIdHelper.For("TorrentFilesBackupEnabled")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Store backup .torrent file")" Context="searchLabel">
+                        <FieldSwitch Label="@searchLabel" Value="TorrentFilesBackupEnabled" ValueChanged="TorrentFilesBackupEnabledChanged" data-test-id="@TestIdHelper.For("TorrentFilesBackupEnabled")" />
+                    </SettingsSearchField>
                 </MudItem>
                 <MudItem xs="12">
-                    <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Store backup in:")" Value="TorrentFilesBackupDirectory" ValueChanged="TorrentFilesBackupDirectoryChanged" Disabled="@(!TorrentFilesBackupEnabled)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("TorrentFilesBackupDirectory")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Store backup in:")" Context="searchLabel">
+                        <MudTextField T="string" Label="@searchLabel" Value="TorrentFilesBackupDirectory" ValueChanged="TorrentFilesBackupDirectoryChanged" Disabled="@(!TorrentFilesBackupEnabled)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("TorrentFilesBackupDirectory")" />
+                    </SettingsSearchField>
                 </MudItem>
                 <MudItem xs="12">
-                    <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "When torrent finished move backup to:")" Value="TorrentFilesFinishedBackupDirectoryEnabled" ValueChanged="TorrentFilesFinishedBackupDirectoryEnabledChanged" Disabled="@(!TorrentFilesBackupEnabled)" data-test-id="@TestIdHelper.For("TorrentFilesFinishedBackupDirectoryEnabled")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When torrent finished move backup to:")" Context="searchLabel">
+                        <FieldSwitch Label="@searchLabel" Value="TorrentFilesFinishedBackupDirectoryEnabled" ValueChanged="TorrentFilesFinishedBackupDirectoryEnabledChanged" Disabled="@(!TorrentFilesBackupEnabled)" data-test-id="@TestIdHelper.For("TorrentFilesFinishedBackupDirectoryEnabled")" />
+                    </SettingsSearchField>
                 </MudItem>
                 <MudItem xs="12">
-                    <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "When torrent finished move backup to:")" Value="TorrentFilesFinishedBackupDirectory" ValueChanged="TorrentFilesFinishedBackupDirectoryChanged" Disabled="@(!TorrentFilesBackupEnabled || !TorrentFilesFinishedBackupDirectoryEnabled)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("TorrentFilesFinishedBackupDirectory")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When torrent finished move backup to:")" Context="searchLabel">
+                        <MudTextField T="string" Label="@searchLabel" Value="TorrentFilesFinishedBackupDirectory" ValueChanged="TorrentFilesFinishedBackupDirectoryChanged" Disabled="@(!TorrentFilesBackupEnabled || !TorrentFilesFinishedBackupDirectoryEnabled)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("TorrentFilesFinishedBackupDirectory")" />
+                    </SettingsSearchField>
                 </MudItem>
                 <MudItem xs="12">
-                    <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Remove backup when removing torrent")" Value="RemoveTorrentFileBackup" ValueChanged="RemoveTorrentFileBackupChanged" Disabled="@(!TorrentFilesBackupEnabled)" data-test-id="@TestIdHelper.For("RemoveTorrentFileBackup")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Remove backup when removing torrent")" Context="searchLabel">
+                        <FieldSwitch Label="@searchLabel" Value="RemoveTorrentFileBackup" ValueChanged="RemoveTorrentFileBackupChanged" Disabled="@(!TorrentFilesBackupEnabled)" data-test-id="@TestIdHelper.For("RemoveTorrentFileBackup")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Automatically add torrents from:")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Automatically add torrents from:")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudSimpleTable>
             <thead>
@@ -206,15 +234,17 @@
 
                     <tr>
                         <td>
-                            <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                              Value="@key"
-                                              ValueChanged="@(v => ScanDirsKeyChanged(key, v ?? string.Empty))"
-                                              Mode="DirectoryContentMode.Directories"
-                                              Validation="IsValidNewKey"
-                                              Immediate="true"
-                                              DebounceInterval="300"
-                                              Dense="true"
-                                              data-test-id="@(TestIdHelper.For($"{rowId}.Key"))" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                <PathAutocomplete Label="@searchLabel"
+                                                  Value="@key"
+                                                  ValueChanged="@(v => ScanDirsKeyChanged(key, v ?? string.Empty))"
+                                                  Mode="DirectoryContentMode.Directories"
+                                                  Validation="IsValidNewKey"
+                                                  Immediate="true"
+                                                  DebounceInterval="300"
+                                                  Dense="true"
+                                                  data-test-id="@(TestIdHelper.For($"{rowId}.Key"))" />
+                            </SettingsSearchField>
                         </td>
                         <td>
                             <MudGrid>
@@ -228,14 +258,16 @@
                                 @if (location.SavePath is not null)
                                 {
                                     <MudItem xs="8">
-                                        <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                                          Value="@location.SavePath"
-                                                          ValueChanged="@(v => ScanDirsValueChanged(key, v ?? string.Empty))"
-                                                          Mode="DirectoryContentMode.Directories"
-                                                          Immediate="true"
-                                                          DebounceInterval="300"
-                                                          Dense="true"
-                                                          data-test-id="@(TestIdHelper.For($"{rowId}.SavePath"))" />
+                                        <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                            <PathAutocomplete Label="@searchLabel"
+                                                              Value="@location.SavePath"
+                                                              ValueChanged="@(v => ScanDirsValueChanged(key, v ?? string.Empty))"
+                                                              Mode="DirectoryContentMode.Directories"
+                                                              Immediate="true"
+                                                              DebounceInterval="300"
+                                                              Dense="true"
+                                                              data-test-id="@(TestIdHelper.For($"{rowId}.SavePath"))" />
+                                        </SettingsSearchField>
                                     </MudItem>
                                 }
                                 <MudItem xs="1">
@@ -255,15 +287,17 @@
 
                     <tr>
                         <td>
-                            <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                              Value="@item.Key"
-                                              ValueChanged="@(v => AddedScanDirsKeyChanged(index, v ?? string.Empty))"
-                                              Mode="DirectoryContentMode.Directories"
-                                              Validation="IsValidNewKey"
-                                              Immediate="true"
-                                              DebounceInterval="300"
-                                              Dense="true"
-                                              data-test-id="@(TestIdHelper.For($"{rowId}.Key"))" />
+                            <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                <PathAutocomplete Label="@searchLabel"
+                                                  Value="@item.Key"
+                                                  ValueChanged="@(v => AddedScanDirsKeyChanged(index, v ?? string.Empty))"
+                                                  Mode="DirectoryContentMode.Directories"
+                                                  Validation="IsValidNewKey"
+                                                  Immediate="true"
+                                                  DebounceInterval="300"
+                                                  Dense="true"
+                                                  data-test-id="@(TestIdHelper.For($"{rowId}.Key"))" />
+                            </SettingsSearchField>
                         </td>
                         <td>
                             <MudGrid>
@@ -277,14 +311,16 @@
                                 @if (item.Value.SavePath is not null)
                                 {
                                     <MudItem xs="@(isLast ? 8 : 9)">
-                                        <PathAutocomplete Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")"
-                                                          Value="@item.Value.SavePath"
-                                                          ValueChanged="@(v => AddedScanDirsValueChanged(index, v ?? string.Empty))"
-                                                          Mode="DirectoryContentMode.Directories"
-                                                          Immediate="true"
-                                                          DebounceInterval="300"
-                                                          Dense="true"
-                                                          data-test-id="@(TestIdHelper.For($"{rowId}.SavePath"))" />
+                                        <SettingsSearchField Label="@LanguageLocalizer.Translate("CookiesDialog", "Path")" Context="searchLabel">
+                                            <PathAutocomplete Label="@searchLabel"
+                                                              Value="@item.Value.SavePath"
+                                                              ValueChanged="@(v => AddedScanDirsValueChanged(index, v ?? string.Empty))"
+                                                              Mode="DirectoryContentMode.Directories"
+                                                              Immediate="true"
+                                                              DebounceInterval="300"
+                                                              Dense="true"
+                                                              data-test-id="@(TestIdHelper.For($"{rowId}.SavePath"))" />
+                                        </SettingsSearchField>
                                     </MudItem>
                                 }
                                 <MudItem xs="1">
@@ -304,94 +340,109 @@
             </tbody>
         </MudSimpleTable>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")" Class="ml-4 mr-4 mb-4">
     <MudCardContent>
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")" Value="ExcludedFileNamesEnabled" ValueChanged="ExcludedFileNamesEnabledChanged" data-test-id="@TestIdHelper.For("ExcludedFileNamesEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ExcludedFileNamesEnabled" ValueChanged="ExcludedFileNamesEnabledChanged" data-test-id="@TestIdHelper.For("ExcludedFileNamesEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")" Value="ExcludedFileNames" ValueChanged="ExcludedFileNamesChanged" Lines="5" Disabled="@(ExcludedFileNamesEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ExcludedFileNames")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Excluded file names")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="ExcludedFileNames" ValueChanged="ExcludedFileNamesChanged" Lines="5" Disabled="@(ExcludedFileNamesEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ExcludedFileNames")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Email notification upon download completion")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Email notification upon download completion")" Class="ml-4 mr-4 mb-4">
     <MudCardContent>
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Email notification upon download completion")" Value="MailNotificationEnabled" ValueChanged="MailNotificationEnabledChanged" data-test-id="@TestIdHelper.For("MailNotificationEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Email notification upon download completion")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MailNotificationEnabled" ValueChanged="MailNotificationEnabledChanged" data-test-id="@TestIdHelper.For("MailNotificationEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "From:")" Value="MailNotificationSender" ValueChanged="MailNotificationSenderChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationSender")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "From:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="MailNotificationSender" ValueChanged="MailNotificationSenderChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationSender")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "To:")" Value="MailNotificationEmail" ValueChanged="MailNotificationEmailChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationEmail")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "To:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="MailNotificationEmail" ValueChanged="MailNotificationEmailChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationEmail")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "SMTP server:")" Value="MailNotificationSmtp" ValueChanged="MailNotificationSmtpChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationSmtp")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "SMTP server:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="MailNotificationSmtp" ValueChanged="MailNotificationSmtpChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationSmtp")" />
+                </SettingsSearchField>
             </MudItem>
             @if (Compatibility?.SupportsMailNotificationEncryptionPreference == true)
             {
                 <MudItem xs="12">
-                    <MudSelect T="SmtpEncryptionType" Label="@LanguageLocalizer.Translate("OptionsDialog", "SMTP encryption:")" Value="MailNotificationEncryptionType" ValueChanged="MailNotificationEncryptionTypeChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("MailNotificationEncryptionType")">
-                        <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
-                        <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.STARTTLS">@LanguageLocalizer.Translate("OptionsDialog", "STARTTLS")</MudSelectItem>
-                        <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.SMTPS">@LanguageLocalizer.Translate("OptionsDialog", "SMTPS")</MudSelectItem>
-                    </MudSelect>
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "SMTP encryption:")" Context="searchLabel">
+                        <MudSelect T="SmtpEncryptionType" Label="@searchLabel" Value="MailNotificationEncryptionType" ValueChanged="MailNotificationEncryptionTypeChanged" Disabled="@(MailNotificationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("MailNotificationEncryptionType")">
+                            <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
+                            <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.STARTTLS">@LanguageLocalizer.Translate("OptionsDialog", "STARTTLS")</MudSelectItem>
+                            <MudSelectItem T="SmtpEncryptionType" Value="SmtpEncryptionType.SMTPS">@LanguageLocalizer.Translate("OptionsDialog", "SMTPS")</MudSelectItem>
+                        </MudSelect>
+                    </SettingsSearchField>
                 </MudItem>
             }
             else
             {
                 <MudItem xs="12">
-                    <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "This server requires a secure connection (SSL)")" Value="MailNotificationSslEnabled" ValueChanged="MailNotificationSslEnabledChanged" Disabled="@(MailNotificationEnabled != true)" data-test-id="@TestIdHelper.For("MailNotificationSslEnabled")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "This server requires a secure connection (SSL)")" Context="searchLabel">
+                        <FieldSwitch Label="@searchLabel" Value="MailNotificationSslEnabled" ValueChanged="MailNotificationSslEnabledChanged" Disabled="@(MailNotificationEnabled != true)" data-test-id="@TestIdHelper.For("MailNotificationSslEnabled")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Authentication")" Value="MailNotificationAuthEnabled" ValueChanged="MailNotificationAuthEnabledChanged" Disabled="@(MailNotificationEnabled != true)" data-test-id="@TestIdHelper.For("MailNotificationAuthEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Authentication")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MailNotificationAuthEnabled" ValueChanged="MailNotificationAuthEnabledChanged" Disabled="@(MailNotificationEnabled != true)" data-test-id="@TestIdHelper.For("MailNotificationAuthEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Value="MailNotificationUsername" ValueChanged="MailNotificationUsernameChanged" Disabled="@(MailNotificationEnabled != true || MailNotificationAuthEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationUsername")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="MailNotificationUsername" ValueChanged="MailNotificationUsernameChanged" Disabled="@(MailNotificationEnabled != true || MailNotificationAuthEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationUsername")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Value="MailNotificationPassword" ValueChanged="MailNotificationPasswordChanged" Disabled="@(MailNotificationEnabled != true || MailNotificationAuthEnabled != true)" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationPassword")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="MailNotificationPassword" ValueChanged="MailNotificationPasswordChanged" Disabled="@(MailNotificationEnabled != true || MailNotificationAuthEnabled != true)" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MailNotificationPassword")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Run external program")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Run external program")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Run on torrent added:")" Value="AutorunOnTorrentAddedEnabled" ValueChanged="AutorunOnTorrentAddedEnabledChanged" data-test-id="@TestIdHelper.For("AutorunOnTorrentAddedEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Run on torrent added:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AutorunOnTorrentAddedEnabled" ValueChanged="AutorunOnTorrentAddedEnabledChanged" data-test-id="@TestIdHelper.For("AutorunOnTorrentAddedEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "External program")" Value="AutorunOnTorrentAddedProgram" ValueChanged="AutorunOnTorrentAddedProgramChanged" Disabled="@(AutorunOnTorrentAddedEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AutorunOnTorrentAddedProgram")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "External program")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="AutorunOnTorrentAddedProgram" ValueChanged="AutorunOnTorrentAddedProgramChanged" Disabled="@(AutorunOnTorrentAddedEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AutorunOnTorrentAddedProgram")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Run on torrent finished:")" Value="AutorunEnabled" ValueChanged="AutorunEnabledChanged" data-test-id="@TestIdHelper.For("AutorunEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Run on torrent finished:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AutorunEnabled" ValueChanged="AutorunEnabledChanged" data-test-id="@TestIdHelper.For("AutorunEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "External program")" Value="AutorunProgram" ValueChanged="AutorunProgramChanged" Disabled="@(AutorunEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AutorunProgram")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "External program")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="AutorunProgram" ValueChanged="AutorunProgramChanged" Disabled="@(AutorunEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AutorunProgram")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
                 <MudText>@LanguageLocalizer.Translate("OptionsDialog", "Supported parameters (case sensitive):")</MudText>
@@ -412,4 +463,4 @@
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

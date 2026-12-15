@@ -1,26 +1,25 @@
 @namespace Lantean.QBTMud.Components.AppSettingsTabs
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@TranslateSettings("General")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@TranslateSettings("General")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Value="@Settings.SpeedHistoryEnabled"
-                             ValueChanged="OnSpeedHistoryEnabledChanged"
-                             Label="@TranslateSettings("Speed history")"
-                             HelperText="@TranslateSettings("Keep a local history of transfer speeds for the Speed page.")"
-                             data-test-id="@TestIdHelper.For("AppSettingsSpeedHistoryEnabled")" />
+                <SettingsSearchField Label="@TranslateSettings("Speed history")" Context="searchLabel">
+                    <FieldSwitch Value="@Settings.SpeedHistoryEnabled"
+                                 ValueChanged="OnSpeedHistoryEnabledChanged"
+                                 Label="@searchLabel"
+                                 HelperText="@TranslateSettings("Keep a local history of transfer speeds for the Speed page.")"
+                                 data-test-id="@TestIdHelper.For("AppSettingsSpeedHistoryEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Value="@Settings.QuickAddDroppedTorrents"
-                             ValueChanged="OnQuickAddDroppedTorrentsChanged"
-                             Label="@TranslateSettings("Quick add dropped torrents")"
-                             HelperText="@TranslateSettings("Add dropped torrent files immediately using qBittorrent's default download settings.")"
-                             data-test-id="@TestIdHelper.For("AppSettingsQuickAddDroppedTorrents")" />
+                <SettingsSearchField Label="@TranslateSettings("Quick add dropped torrents")" Context="searchLabel">
+                    <FieldSwitch Value="@Settings.QuickAddDroppedTorrents"
+                                 ValueChanged="OnQuickAddDroppedTorrentsChanged"
+                                 Label="@searchLabel"
+                                 HelperText="@TranslateSettings("Add dropped torrent files immediately using qBittorrent's default download settings.")"
+                                 data-test-id="@TestIdHelper.For("AppSettingsQuickAddDroppedTorrents")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

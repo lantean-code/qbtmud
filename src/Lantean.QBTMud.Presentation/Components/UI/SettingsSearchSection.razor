@@ -1,0 +1,10 @@
+<MudCard Elevation="1" Class="@Class">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.subtitle2">@Title</MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</MudCard>

@@ -1,4 +1,7 @@
 {
+  "AppSettingsSearch|Search settings": "Search settings",
+  "AppSettingsSearch|No matching settings.": "No matching settings.",
+  "AppSettingsSearch|This setting is no longer available.": "This setting is no longer available.",
   "AppSettings|Quick add dropped torrents": "Quick add dropped torrents",
   "AppSettings|Add dropped torrent files immediately using qBittorrent's default download settings.": "Add dropped torrent files immediately using qBittorrent's default download settings.",
   "AppTorrentFileDrop|Drop torrent files to add them": "Drop torrent files to add them",

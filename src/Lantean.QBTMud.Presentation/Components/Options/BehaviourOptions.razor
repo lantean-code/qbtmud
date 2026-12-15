@@ -1,66 +1,65 @@
 @inherits Options
 @inject ILanguageCatalog LanguageCatalog
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Language")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Language")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudSelect T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "User interface language:")" Value="Locale" ValueChanged="LocaleChanged" ToStringFunc="GetLanguageDisplayName" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("UserInterfaceLanguage")">
-                    @foreach (var language in LanguageOptions)
-                    {
-                        <MudSelectItem Value="@language.Code">@language.DisplayName</MudSelectItem>
-                    }
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "User interface language:")" Context="searchLabel">
+                    <MudSelect T="string" Label="@searchLabel" Value="Locale" ValueChanged="LocaleChanged" ToStringFunc="GetLanguageDisplayName" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("UserInterfaceLanguage")">
+                        @foreach (var language in LanguageOptions)
+                        {
+                            <MudSelectItem Value="@language.Code">@language.DisplayName</MudSelectItem>
+                        }
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Transfer list")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Transfer list")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Confirm when deleting torrents")" Value="ConfirmTorrentDeletion" ValueChanged="ConfirmTorrentDeletionChanged" data-test-id="@TestIdHelper.For("ConfirmTorrentDeletion")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Confirm when deleting torrents")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ConfirmTorrentDeletion" ValueChanged="ConfirmTorrentDeletionChanged" data-test-id="@TestIdHelper.For("ConfirmTorrentDeletion")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Show external IP in status bar")" Value="StatusBarExternalIp" ValueChanged="StatusBarExternalIpChanged" data-test-id="@TestIdHelper.For("StatusBarExternalIp")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Show external IP in status bar")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="StatusBarExternalIp" ValueChanged="StatusBarExternalIpChanged" data-test-id="@TestIdHelper.For("StatusBarExternalIp")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Log Files")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Log Files")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Log Files")" Value="FileLogEnabled" ValueChanged="FileLogEnabledChanged" data-test-id="@TestIdHelper.For("FileLogEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Log Files")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="FileLogEnabled" ValueChanged="FileLogEnabledChanged" data-test-id="@TestIdHelper.For("FileLogEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Save path:")" Value="FileLogPath" ValueChanged="FileLogPathChanged" Disabled="@(FileLogEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("FileLogPath")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Save path:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="FileLogPath" ValueChanged="FileLogPathChanged" Disabled="@(FileLogEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("FileLogPath")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="3">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Backup the log file after:")" Value="FileLogBackupEnabled" ValueChanged="FileLogBackupEnabledChanged" Disabled="@(FileLogEnabled is not true)" data-test-id="@TestIdHelper.For("FileLogBackupEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Backup the log file after:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="FileLogBackupEnabled" ValueChanged="FileLogBackupEnabledChanged" Disabled="@(FileLogEnabled is not true)" data-test-id="@TestIdHelper.For("FileLogBackupEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="9">
                 <MudNumericField T="int" Value="FileLogMaxSize" ValueChanged="FileLogMaxSizeChanged" Disabled="@(FileLogEnabled is not true)" Min="1" Max="1024000" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("misc", "KiB")" Immediate="true" DebounceInterval="300" Class="mud-input-outlined-with-label" data-test-id="@TestIdHelper.For("FileLogMaxSize")" />
             </MudItem>
             <MudItem xs="3">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Delete backup logs older than:")" Value="FileLogDeleteOld" ValueChanged="FileLogDeleteOldChanged" Disabled="@(FileLogEnabled is not true)" data-test-id="@TestIdHelper.For("FileLogDeleteOld")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Delete backup logs older than:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="FileLogDeleteOld" ValueChanged="FileLogDeleteOldChanged" Disabled="@(FileLogEnabled is not true)" data-test-id="@TestIdHelper.For("FileLogDeleteOld")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="9">
                 <MudGrid>
@@ -78,40 +77,36 @@
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">Performance</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="Performance" Class="ml-4 mr-4 mb-4">
     <MudCardContent>
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Log performance warnings")" Value="PerformanceWarning" ValueChanged="PerformanceWarningChanged" data-test-id="@TestIdHelper.For("PerformanceWarning")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Log performance warnings")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="PerformanceWarning" ValueChanged="PerformanceWarningChanged" data-test-id="@TestIdHelper.For("PerformanceWarning")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
 @if (Compatibility?.SupportsSearchJobPersistencePreferences == true)
 {
-    <MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-        <MudCardHeader>
-            <CardHeaderContent>
-                <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Search")</MudText>
-            </CardHeaderContent>
-        </MudCardHeader>
+    <SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Search")" Class="ml-4 mr-4 mb-4">
         <MudCardContent>
             <MudGrid>
                 <MudItem xs="12">
-                    <FieldSwitch Label='@LanguageLocalizer.Translate("OptionsDialog", "Save search tabs")' Value="StoreSearchJobs" ValueChanged="StoreSearchJobsChanged" data-test-id='@TestIdHelper.For("StoreSearchJobs")' />
+                    <SettingsSearchField Label='@LanguageLocalizer.Translate("OptionsDialog", "Save search tabs")' Context="searchLabel">
+                        <FieldSwitch Label='@searchLabel' Value="StoreSearchJobs" ValueChanged="StoreSearchJobsChanged" data-test-id='@TestIdHelper.For("StoreSearchJobs")' />
+                    </SettingsSearchField>
                 </MudItem>
                 <MudItem xs="12">
-                    <FieldSwitch Label='@LanguageLocalizer.Translate("OptionsDialog", "Also save search results")' Value="StoreSearchJobResults" ValueChanged="StoreSearchJobResultsChanged" Disabled="@(!StoreSearchJobs)" data-test-id='@TestIdHelper.For("StoreSearchJobResults")' />
+                    <SettingsSearchField Label='@LanguageLocalizer.Translate("OptionsDialog", "Also save search results")' Context="searchLabel">
+                        <FieldSwitch Label='@searchLabel' Value="StoreSearchJobResults" ValueChanged="StoreSearchJobResultsChanged" Disabled="@(!StoreSearchJobs)" data-test-id='@TestIdHelper.For("StoreSearchJobResults")' />
+                    </SettingsSearchField>
                 </MudItem>
             </MudGrid>
         </MudCardContent>
-    </MudCard>
+    </SettingsSearchSection>
 }

@@ -1,101 +1,113 @@
 @inherits Options
 @using QBittorrent.ApiClient.Models
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Web User Interface (Remote control)")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Web User Interface (Remote control)")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12" md="8">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "IP address:")" Value="WebUiAddress" ValueChanged="WebUiAddressChanged" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiAddress")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "IP address:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiAddress" ValueChanged="WebUiAddressChanged" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiAddress")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="4">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Value="WebUiPort" ValueChanged="WebUiPortChanged" Min="1" Max="@Options.MaxPortValue" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiPortValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiPort")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="WebUiPort" ValueChanged="WebUiPortChanged" Min="1" Max="@Options.MaxPortValue" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiPortValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiPort")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use UPnP / NAT-PMP to forward the port from my router")" Value="WebUiUpnp" ValueChanged="WebUiUpnpChanged" data-test-id="@TestIdHelper.For("WebUiUpnp")" />
-            </MudItem>
-        </MudGrid>
-    </MudCardContent>
-</MudCard>
-
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Use HTTPS instead of HTTP")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
-    <MudCardContent Class="pt-0">
-        <MudGrid>
-            <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use HTTPS instead of HTTP")" Value="UseHttps" ValueChanged="UseHttpsChanged" data-test-id="@TestIdHelper.For("UseHttps")" />
-            </MudItem>
-            <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Certificate:")" Value="WebUiHttpsCertPath" ValueChanged="WebUiHttpsCertPathChanged" Disabled="@(UseHttps != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiHttpsCertPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiHttpsCertPath")" />
-            </MudItem>
-            <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Key:")" Value="WebUiHttpsKeyPath" ValueChanged="WebUiHttpsKeyPathChanged" Disabled="@(UseHttps != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiHttpsKeyPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiHttpsKeyPath")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use UPnP / NAT-PMP to forward the port from my router")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiUpnp" ValueChanged="WebUiUpnpChanged" data-test-id="@TestIdHelper.For("WebUiUpnp")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Authentication")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Use HTTPS instead of HTTP")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Value="WebUiUsername" ValueChanged="WebUiUsernameChanged" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiUsernameValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiUsername")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use HTTPS instead of HTTP")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="UseHttps" ValueChanged="UseHttpsChanged" data-test-id="@TestIdHelper.For("UseHttps")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Value="WebUiPassword" ValueChanged="WebUiPasswordChanged" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiPasswordValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiPassword")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Certificate:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiHttpsCertPath" ValueChanged="WebUiHttpsCertPathChanged" Disabled="@(UseHttps != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiHttpsCertPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiHttpsCertPath")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients on localhost")" Value="BypassLocalAuth" ValueChanged="BypassLocalAuthChanged" data-test-id="@TestIdHelper.For("BypassLocalAuth")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Key:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiHttpsKeyPath" ValueChanged="WebUiHttpsKeyPathChanged" Disabled="@(UseHttps != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiHttpsKeyPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiHttpsKeyPath")" />
+                </SettingsSearchField>
+            </MudItem>
+        </MudGrid>
+    </MudCardContent>
+</SettingsSearchSection>
+
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Authentication")" Class="ml-4 mr-4 mb-4">
+    <MudCardContent Class="pt-0">
+        <MudGrid>
+            <MudItem xs="12">
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiUsername" ValueChanged="WebUiUsernameChanged" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiUsernameValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiUsername")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients in whitelisted IP subnets")" Value="BypassAuthSubnetWhitelistEnabled" ValueChanged="BypassAuthSubnetWhitelistEnabledChanged" data-test-id="@TestIdHelper.For("BypassAuthSubnetWhitelistEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiPassword" ValueChanged="WebUiPasswordChanged" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Validation="WebUiPasswordValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiPassword")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients in whitelisted IP subnets")" Value="BypassAuthSubnetWhitelist" ValueChanged="BypassAuthSubnetWhitelistChanged" Lines="5" Disabled="@(BypassAuthSubnetWhitelistEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Placeholder="@LanguageLocalizer.Translate("OptionsDialog", "Example: 172.17.32.0/24, fdff:ffff:c8::/40")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("BypassAuthSubnetWhitelist")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients on localhost")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="BypassLocalAuth" ValueChanged="BypassLocalAuthChanged" data-test-id="@TestIdHelper.For("BypassLocalAuth")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Ban client after consecutive failures:")" Value="WebUiMaxAuthFailCount" ValueChanged="WebUiMaxAuthFailCountChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiMaxAuthFailCount")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients in whitelisted IP subnets")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="BypassAuthSubnetWhitelistEnabled" ValueChanged="BypassAuthSubnetWhitelistEnabledChanged" data-test-id="@TestIdHelper.For("BypassAuthSubnetWhitelistEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "ban for:")" Value="WebUiBanDuration" ValueChanged="WebUiBanDurationChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "sec")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiBanDuration")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Bypass authentication for clients in whitelisted IP subnets")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="BypassAuthSubnetWhitelist" ValueChanged="BypassAuthSubnetWhitelistChanged" Lines="5" Disabled="@(BypassAuthSubnetWhitelistEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Placeholder="@LanguageLocalizer.Translate("OptionsDialog", "Example: 172.17.32.0/24, fdff:ffff:c8::/40")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("BypassAuthSubnetWhitelist")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Session timeout:")" Value="WebUiSessionTimeout" ValueChanged="WebUiSessionTimeoutChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "sec")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiSessionTimeout")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Ban client after consecutive failures:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="WebUiMaxAuthFailCount" ValueChanged="WebUiMaxAuthFailCountChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiMaxAuthFailCount")" />
+                </SettingsSearchField>
+            </MudItem>
+            <MudItem xs="12">
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "ban for:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="WebUiBanDuration" ValueChanged="WebUiBanDurationChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "sec")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiBanDuration")" />
+                </SettingsSearchField>
+            </MudItem>
+            <MudItem xs="12">
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Session timeout:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="WebUiSessionTimeout" ValueChanged="WebUiSessionTimeoutChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "sec")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiSessionTimeout")" />
+                </SettingsSearchField>
             </MudItem>
             @if (Compatibility?.SupportsWebUiSessionCountLimitPreference == true)
             {
                 <MudItem xs="12">
-                    <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Sessions count limit:")" Value="WebUiSessionsCountLimit" ValueChanged="WebUiSessionsCountLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("WebUiSessionsCountLimit")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Sessions count limit:")" Context="searchLabel">
+                        <MudNumericField T="int" Label="@searchLabel" Value="WebUiSessionsCountLimit" ValueChanged="WebUiSessionsCountLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("WebUiSessionsCountLimit")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
 @if (SupportsApiKeyManagement)
 {
-    <MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-        <MudCardHeader>
-            <CardHeaderContent>
-                <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "API Key")</MudText>
-            </CardHeaderContent>
-        </MudCardHeader>
+    <SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "API Key")" Class="ml-4 mr-4 mb-4">
         <MudCardContent Class="pt-0">
             <MudStack Spacing="2">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "API Key")" Value="WebUiApiKey" ReadOnly="true" InputType="@(ApiKeyVisible ? InputType.Text : InputType.Password)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("WebUiApiKey")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "API Key")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiApiKey" ReadOnly="true" InputType="@(ApiKeyVisible ? InputType.Text : InputType.Password)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("WebUiApiKey")" />
+                </SettingsSearchField>
                 <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
                     <MudIconButton Icon="@(ApiKeyVisible ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)" OnClick="ToggleApiKeyVisibility" Disabled="@(ApiKeyBusy || !HasApiKey)" aria-label="@LanguageLocalizer.Translate("AppWebUIOptions", ApiKeyVisible ? "Hide API key" : "Show API key")" data-test-id="@TestIdHelper.For("ApiKeyVisibility")" />
                     <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" OnClick="CopyApiKey" Disabled="@(ApiKeyBusy || !HasApiKey)" aria-label="@LanguageLocalizer.Translate("OptionsDialog", "Copy API key")" data-test-id="@TestIdHelper.For("ApiKeyCopy")" />
@@ -104,100 +116,99 @@
                 </MudStack>
             </MudStack>
         </MudCardContent>
-    </MudCard>
+    </SettingsSearchSection>
 }
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Use alternative WebUI")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Use alternative WebUI")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use alternative WebUI")" Value="AlternativeWebuiEnabled" ValueChanged="AlternativeWebuiEnabledChanged" data-test-id="@TestIdHelper.For("AlternativeWebuiEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use alternative WebUI")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AlternativeWebuiEnabled" ValueChanged="AlternativeWebuiEnabledChanged" data-test-id="@TestIdHelper.For("AlternativeWebuiEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Files location:")" Value="AlternativeWebuiPath" ValueChanged="AlternativeWebuiPathChanged" Variant="Variant.Outlined" ShrinkLabel="true" Validation="AlternativeWebuiPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AlternativeWebuiPath")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Files location:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="AlternativeWebuiPath" ValueChanged="AlternativeWebuiPathChanged" Variant="Variant.Outlined" ShrinkLabel="true" Validation="AlternativeWebuiPathValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AlternativeWebuiPath")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Security")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Security")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable clickjacking protection")" Value="WebUiClickjackingProtectionEnabled" ValueChanged="WebUiClickjackingProtectionEnabledChanged" data-test-id="@TestIdHelper.For("WebUiClickjackingProtectionEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable clickjacking protection")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiClickjackingProtectionEnabled" ValueChanged="WebUiClickjackingProtectionEnabledChanged" data-test-id="@TestIdHelper.For("WebUiClickjackingProtectionEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Cross-Site Request Forgery (CSRF) protection")" Value="WebUiCsrfProtectionEnabled" ValueChanged="WebUiCsrfProtectionEnabledChanged" data-test-id="@TestIdHelper.For("WebUiCsrfProtectionEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Cross-Site Request Forgery (CSRF) protection")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiCsrfProtectionEnabled" ValueChanged="WebUiCsrfProtectionEnabledChanged" data-test-id="@TestIdHelper.For("WebUiCsrfProtectionEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable cookie Secure flag (requires HTTPS or localhost connection)")" Value="WebUiSecureCookieEnabled" ValueChanged="WebUiSecureCookieEnabledChanged" data-test-id="@TestIdHelper.For("WebUiSecureCookieEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable cookie Secure flag (requires HTTPS or localhost connection)")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiSecureCookieEnabled" ValueChanged="WebUiSecureCookieEnabledChanged" data-test-id="@TestIdHelper.For("WebUiSecureCookieEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Host header validation")" Value="WebUiHostHeaderValidationEnabled" ValueChanged="WebUiHostHeaderValidationEnabledChanged" data-test-id="@TestIdHelper.For("WebUiHostHeaderValidationEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Host header validation")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiHostHeaderValidationEnabled" ValueChanged="WebUiHostHeaderValidationEnabledChanged" data-test-id="@TestIdHelper.For("WebUiHostHeaderValidationEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Server domains:")" Value="WebUiDomainList" ValueChanged="WebUiDomainListChanged" Lines="5" Disabled="@(WebUiHostHeaderValidationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiDomainList")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Server domains:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiDomainList" ValueChanged="WebUiDomainListChanged" Lines="5" Disabled="@(WebUiHostHeaderValidationEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiDomainList")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Add custom HTTP headers")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Add custom HTTP headers")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Add custom HTTP headers")" Value="WebUiUseCustomHttpHeadersEnabled" ValueChanged="WebUiUseCustomHttpHeadersEnabledChanged" data-test-id="@TestIdHelper.For("WebUiUseCustomHttpHeadersEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Add custom HTTP headers")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiUseCustomHttpHeadersEnabled" ValueChanged="WebUiUseCustomHttpHeadersEnabledChanged" data-test-id="@TestIdHelper.For("WebUiUseCustomHttpHeadersEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Header: value pairs, one per line")" Value="WebUiCustomHttpHeaders" ValueChanged="WebUiCustomHttpHeadersChanged" Lines="5" Disabled="@(WebUiUseCustomHttpHeadersEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiCustomHttpHeaders")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Header: value pairs, one per line")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiCustomHttpHeaders" ValueChanged="WebUiCustomHttpHeadersChanged" Lines="5" Disabled="@(WebUiUseCustomHttpHeadersEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiCustomHttpHeaders")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Enable reverse proxy support")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Enable reverse proxy support")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable reverse proxy support")" Value="WebUiReverseProxyEnabled" ValueChanged="WebUiReverseProxyEnabledChanged" data-test-id="@TestIdHelper.For("WebUiReverseProxyEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable reverse proxy support")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="WebUiReverseProxyEnabled" ValueChanged="WebUiReverseProxyEnabledChanged" data-test-id="@TestIdHelper.For("WebUiReverseProxyEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Trusted proxies list:")" Value="WebUiReverseProxiesList" ValueChanged="WebUiReverseProxiesListChanged" Lines="5" Disabled="@(WebUiReverseProxyEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiReverseProxiesList")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Trusted proxies list:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="WebUiReverseProxiesList" ValueChanged="WebUiReverseProxiesListChanged" Lines="5" Disabled="@(WebUiReverseProxyEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("WebUiReverseProxiesList")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Update my dynamic domain name")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Update my dynamic domain name")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Update my dynamic domain name")" Value="DyndnsEnabled" ValueChanged="DyndnsEnabledChanged" data-test-id="@TestIdHelper.For("DyndnsEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Update my dynamic domain name")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="DyndnsEnabled" ValueChanged="DyndnsEnabledChanged" data-test-id="@TestIdHelper.For("DyndnsEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="8">
                 <MudSelect T="DyndnsService" Value="DyndnsService" ValueChanged="DyndnsServiceChanged" Disabled="@(DyndnsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("DyndnsService")">
@@ -212,14 +223,20 @@
                            data-test-id="@TestIdHelper.For("DyndnsRegister")">@LanguageLocalizer.Translate("OptionsDialog", "Register")</MudButton>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Domain name:")" Value="DyndnsDomain" ValueChanged="DyndnsDomainChanged" Disabled="@(DyndnsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsDomain")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Domain name:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="DyndnsDomain" ValueChanged="DyndnsDomainChanged" Disabled="@(DyndnsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsDomain")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Value="DyndnsUsername" ValueChanged="DyndnsUsernameChanged" Disabled="@(DyndnsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsUsername")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="DyndnsUsername" ValueChanged="DyndnsUsernameChanged" Disabled="@(DyndnsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsUsername")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Value="DyndnsPassword" ValueChanged="DyndnsPasswordChanged" Disabled="@(DyndnsEnabled != true)" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsPassword")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="DyndnsPassword" ValueChanged="DyndnsPasswordChanged" Disabled="@(DyndnsEnabled != true)" InputType="InputType.Password" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DyndnsPassword")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

@@ -1,21 +1,18 @@
 @namespace Lantean.QBTMud.Components.AppSettingsTabs
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@TranslateNotifications("Notifications")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@TranslateNotifications("Notifications")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
                 <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="2">
-                    <FieldSwitch @key="GetNotificationSwitchKey()"
-                                 Value="@Settings.NotificationsEnabled"
-                                 ValueChanged="OnNotificationsEnabledChanged"
-                                 Disabled="@IsNotificationsUnavailable"
-                                 Label="@TranslateNotifications("Enable browser notifications")"
-                                 HelperText="@TranslateNotifications("Enable browser notifications and choose which events trigger alerts.")"
-                                 data-test-id="@TestIdHelper.For("AppSettingsNotificationsEnabled")" />
+                    <SettingsSearchField Label="@TranslateNotifications("Enable browser notifications")" Context="searchLabel">
+                        <FieldSwitch @key="GetNotificationSwitchKey()"
+                                     Value="@Settings.NotificationsEnabled"
+                                     ValueChanged="OnNotificationsEnabledChanged"
+                                     Disabled="@IsNotificationsUnavailable"
+                                     Label="@searchLabel"
+                                     HelperText="@TranslateNotifications("Enable browser notifications and choose which events trigger alerts.")"
+                                     data-test-id="@TestIdHelper.For("AppSettingsNotificationsEnabled")" />
+                    </SettingsSearchField>
 
                     <MudChip T="string"
                              Color="@GetNotificationPermissionColor()"
@@ -43,32 +40,38 @@
                 <MudItem xs="12">
                     <MudText Typo="Typo.body2" Class="fw-bold mb-2">@TranslateNotifications("Browser notification types")</MudText>
                     <MudStack Spacing="1">
-                        <MudCheckBox T="bool"
-                                     Value="@Settings.DownloadFinishedNotificationsEnabled"
-                                     ValueChanged="OnDownloadFinishedNotificationsChanged"
-                                     Disabled="@IsApplyingNotificationToggle"
-                                     Label="@TranslateNotifications("Download completed")"
-                                     data-test-id="@TestIdHelper.For("AppSettingsDownloadFinishedNotificationsEnabled")" />
-                        <MudCheckBox T="bool"
-                                     Value="@Settings.TorrentAddedNotificationsEnabled"
-                                     ValueChanged="OnTorrentAddedNotificationsChanged"
-                                     Disabled="@IsApplyingNotificationToggle"
-                                     Label="@TranslateNotifications("Torrent added")"
-                                     data-test-id="@TestIdHelper.For("AppSettingsTorrentAddedNotificationsEnabled")" />
+                        <SettingsSearchField Label="@TranslateNotifications("Download completed")" Context="searchLabel">
+                            <MudCheckBox T="bool"
+                                         Value="@Settings.DownloadFinishedNotificationsEnabled"
+                                         ValueChanged="OnDownloadFinishedNotificationsChanged"
+                                         Disabled="@IsApplyingNotificationToggle"
+                                         Label="@searchLabel"
+                                         data-test-id="@TestIdHelper.For("AppSettingsDownloadFinishedNotificationsEnabled")" />
+                        </SettingsSearchField>
+                        <SettingsSearchField Label="@TranslateNotifications("Torrent added")" Context="searchLabel">
+                            <MudCheckBox T="bool"
+                                         Value="@Settings.TorrentAddedNotificationsEnabled"
+                                         ValueChanged="OnTorrentAddedNotificationsChanged"
+                                         Disabled="@IsApplyingNotificationToggle"
+                                         Label="@searchLabel"
+                                         data-test-id="@TestIdHelper.For("AppSettingsTorrentAddedNotificationsEnabled")" />
+                        </SettingsSearchField>
                     </MudStack>
                 </MudItem>
 
                 @if (Settings.TorrentAddedNotificationsEnabled)
                 {
                     <MudItem xs="12">
-                        <FieldSwitch Value="@Settings.TorrentAddedSnackbarsEnabledWithNotifications"
-                                     ValueChanged="OnTorrentAddedSnackbarsWithNotificationsChanged"
-                                     Label="@TranslateNotifications("Show add-torrent snackbars when browser notifications are enabled")"
-                                     Disabled="@IsApplyingNotificationToggle"
-                                     data-test-id="@TestIdHelper.For("AppSettingsTorrentAddedSnackbarsEnabledWithNotifications")" />
+                        <SettingsSearchField Label="@TranslateNotifications("Show add-torrent snackbars when browser notifications are enabled")" Context="searchLabel">
+                            <FieldSwitch Value="@Settings.TorrentAddedSnackbarsEnabledWithNotifications"
+                                         ValueChanged="OnTorrentAddedSnackbarsWithNotificationsChanged"
+                                         Label="@searchLabel"
+                                         Disabled="@IsApplyingNotificationToggle"
+                                         data-test-id="@TestIdHelper.For("AppSettingsTorrentAddedSnackbarsEnabledWithNotifications")" />
+                        </SettingsSearchField>
                     </MudItem>
                 }
             }
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

@@ -1,111 +1,134 @@
 @inherits Options
 @using QBittorrent.ApiClient.Models
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Privacy")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Privacy")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable DHT (decentralized network) to find more peers")" Value="Dht" ValueChanged="DhtChanged" data-test-id="@TestIdHelper.For("Dht")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable DHT (decentralized network) to find more peers")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="Dht" ValueChanged="DhtChanged" data-test-id="@TestIdHelper.For("Dht")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Peer Exchange (PeX) to find more peers")" Value="Pex" ValueChanged="PexChanged" data-test-id="@TestIdHelper.For("Pex")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Peer Exchange (PeX) to find more peers")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="Pex" ValueChanged="PexChanged" data-test-id="@TestIdHelper.For("Pex")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Local Peer Discovery to find more peers")" Value="Lsd" ValueChanged="LsdChanged" data-test-id="@TestIdHelper.For("Lsd")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable Local Peer Discovery to find more peers")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="Lsd" ValueChanged="LsdChanged" data-test-id="@TestIdHelper.For("Lsd")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudSelect T="EncryptionMode" Label="@LanguageLocalizer.Translate("OptionsDialog", "Encryption mode:")" Value="Encryption" ValueChanged="EncryptionChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("Encryption")">
-                    <MudSelectItem T="EncryptionMode" Value="EncryptionMode.AllowEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Allow encryption")</MudSelectItem>
-                    <MudSelectItem T="EncryptionMode" Value="EncryptionMode.RequireEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Require encryption")</MudSelectItem>
-                    <MudSelectItem T="EncryptionMode" Value="EncryptionMode.DisableEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Disable encryption")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Encryption mode:")" Context="searchLabel">
+                    <MudSelect T="EncryptionMode" Label="@searchLabel" Value="Encryption" ValueChanged="EncryptionChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("Encryption")">
+                        <MudSelectItem T="EncryptionMode" Value="EncryptionMode.AllowEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Allow encryption")</MudSelectItem>
+                        <MudSelectItem T="EncryptionMode" Value="EncryptionMode.RequireEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Require encryption")</MudSelectItem>
+                        <MudSelectItem T="EncryptionMode" Value="EncryptionMode.DisableEncryption">@LanguageLocalizer.Translate("OptionsDialog", "Disable encryption")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="6">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable anonymous mode")" Value="AnonymousMode" ValueChanged="AnonymousModeChanged" data-test-id="@TestIdHelper.For("AnonymousMode")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable anonymous mode")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AnonymousMode" ValueChanged="AnonymousModeChanged" data-test-id="@TestIdHelper.For("AnonymousMode")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="6">
                 <MudLink Href="https://github.com/qbittorrent/qBittorrent/wiki/Anonymous-Mode" Underline="Underline.Always" Target="https://github.com/qbittorrent/qBittorrent/wiki/Anonymous-Mode">@LanguageLocalizer.Translate("HttpServer", "More information")</MudLink>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
 <MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Max active checking torrents:")" Value="MaxActiveCheckingTorrents" ValueChanged="MaxActiveCheckingTorrentsChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveCheckingTorrents")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Max active checking torrents:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxActiveCheckingTorrents" ValueChanged="MaxActiveCheckingTorrentsChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveCheckingTorrents")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
 </MudCard>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Torrent Queueing")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Torrent Queueing")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent Queueing")" Value="QueueingEnabled" ValueChanged="QueueingEnabledChanged" data-test-id="@TestIdHelper.For("QueueingEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent Queueing")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="QueueingEnabled" ValueChanged="QueueingEnabledChanged" data-test-id="@TestIdHelper.For("QueueingEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active downloads:")" Value="MaxActiveDownloads" ValueChanged="MaxActiveDownloadsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveDownloadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveDownloads")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active downloads:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxActiveDownloads" ValueChanged="MaxActiveDownloadsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveDownloadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveDownloads")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active uploads:")" Value="MaxActiveUploads" ValueChanged="MaxActiveUploadsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveUploadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveUploads")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active uploads:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxActiveUploads" ValueChanged="MaxActiveUploadsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveUploadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveUploads")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active torrents:")" Value="MaxActiveTorrents" ValueChanged="MaxActiveTorrentsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveTorrentsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveTorrents")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum active torrents:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxActiveTorrents" ValueChanged="MaxActiveTorrentsChanged" Min="-1" Disabled="@(QueueingEnabled is not true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxActiveTorrentsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxActiveTorrents")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Do not count slow torrents in these limits")" Value="DontCountSlowTorrents" ValueChanged="DontCountSlowTorrentsChanged" Disabled="@(QueueingEnabled is not true)" data-test-id="@TestIdHelper.For("DontCountSlowTorrents")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Do not count slow torrents in these limits")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="DontCountSlowTorrents" ValueChanged="DontCountSlowTorrentsChanged" Disabled="@(QueueingEnabled is not true)" data-test-id="@TestIdHelper.For("DontCountSlowTorrents")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Download rate threshold:")" Value="SlowTorrentDlRateThreshold" ValueChanged="SlowTorrentDlRateThresholdChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" Validation="SlowTorrentDlRateThresholdValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentDlRateThreshold")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Download rate threshold:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="SlowTorrentDlRateThreshold" ValueChanged="SlowTorrentDlRateThresholdChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" Validation="SlowTorrentDlRateThresholdValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentDlRateThreshold")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload rate threshold:")" Value="SlowTorrentUlRateThreshold" ValueChanged="SlowTorrentUlRateThresholdChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" Validation="SlowTorrentUlRateThresholdValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentUlRateThreshold")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload rate threshold:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="SlowTorrentUlRateThreshold" ValueChanged="SlowTorrentUlRateThresholdChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" Validation="SlowTorrentUlRateThresholdValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentUlRateThreshold")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent inactivity timer:")" Value="SlowTorrentInactiveTimer" ValueChanged="SlowTorrentInactiveTimerChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "seconds")" Validation="SlowTorrentInactiveTimerValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentInactiveTimer")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Torrent inactivity timer:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="SlowTorrentInactiveTimer" ValueChanged="SlowTorrentInactiveTimerChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "seconds")" Validation="SlowTorrentInactiveTimerValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("SlowTorrentInactiveTimer")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Seeding Limits")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Seeding Limits")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="3">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "When ratio reaches")" Value="MaxRatioEnabled" ValueChanged="MaxRatioEnabledChanged" data-test-id="@TestIdHelper.For("MaxRatioEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When ratio reaches")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxRatioEnabled" ValueChanged="MaxRatioEnabledChanged" data-test-id="@TestIdHelper.For("MaxRatioEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="9">
                 <MudNumericField T="double" Label="" Value="MaxRatio" ValueChanged="MaxRatioChanged" Disabled="@(MaxRatioEnabled != true)" Min="0" Max="9998" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxRatioValidation" Immediate="true" DebounceInterval="300" Class="mud-input-outlined-with-label" data-test-id="@TestIdHelper.For("MaxRatio")" />
             </MudItem>
             <MudItem xs="3">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "When total seeding time reaches")" Value="MaxSeedingTimeEnabled" ValueChanged="MaxSeedingTimeEnabledChanged" data-test-id="@TestIdHelper.For("MaxSeedingTimeEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When total seeding time reaches")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxSeedingTimeEnabled" ValueChanged="MaxSeedingTimeEnabledChanged" data-test-id="@TestIdHelper.For("MaxSeedingTimeEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="9">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Value="MaxSeedingTime" ValueChanged="MaxSeedingTimeChanged" Disabled="@(MaxSeedingTimeEnabled != true)" Min="0" Max="525600" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Validation="MaxSeedingTimeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxSeedingTime")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxSeedingTime" ValueChanged="MaxSeedingTimeChanged" Disabled="@(MaxSeedingTimeEnabled != true)" Min="0" Max="525600" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Validation="MaxSeedingTimeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxSeedingTime")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="3">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "When inactive seeding time reaches")" Value="MaxInactiveSeedingTimeEnabled" ValueChanged="MaxInactiveSeedingTimeEnabledChanged" data-test-id="@TestIdHelper.For("MaxInactiveSeedingTimeEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "When inactive seeding time reaches")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxInactiveSeedingTimeEnabled" ValueChanged="MaxInactiveSeedingTimeEnabledChanged" data-test-id="@TestIdHelper.For("MaxInactiveSeedingTimeEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="9">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Value="MaxInactiveSeedingTime" ValueChanged="MaxInactiveSeedingTimeChanged" Disabled="@(MaxInactiveSeedingTimeEnabled != true)" Min="0" Max="525600" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxInactiveSeedingTimeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxInactiveSeedingTime")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "minutes")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxInactiveSeedingTime" ValueChanged="MaxInactiveSeedingTimeChanged" Disabled="@(MaxInactiveSeedingTimeEnabled != true)" Min="0" Max="525600" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxInactiveSeedingTimeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxInactiveSeedingTime")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
                 <MudSelect T="MaxRatioAction" Value="MaxRatioAct" ValueChanged="MaxRatioActChanged" Disabled="@(MaxRatioEnabled != true && MaxSeedingTimeEnabled != true && MaxInactiveSeedingTimeEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("MaxRatioAct")">
@@ -118,30 +141,31 @@
             @if (Compatibility?.SupportsShareLimitsMode == true)
             {
                 <MudItem xs="12">
-                    <MudSelect T="ShareLimitsMode" Label="@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Mode:")" Value="ShareLimitsMode" ValueChanged="ShareLimitsModeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ShareLimitsMode")">
-                        <MudSelectItem T="ShareLimitsMode" Value="ShareLimitsMode.MatchAny">@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Match any limit")</MudSelectItem>
-                        <MudSelectItem T="ShareLimitsMode" Value="ShareLimitsMode.MatchAll">@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Match all the limits")</MudSelectItem>
-                    </MudSelect>
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Mode:")" Context="searchLabel">
+                        <MudSelect T="ShareLimitsMode" Label="@searchLabel" Value="ShareLimitsMode" ValueChanged="ShareLimitsModeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ShareLimitsMode")">
+                            <MudSelectItem T="ShareLimitsMode" Value="ShareLimitsMode.MatchAny">@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Match any limit")</MudSelectItem>
+                            <MudSelectItem T="ShareLimitsMode" Value="ShareLimitsMode.MatchAll">@LanguageLocalizer.Translate("TorrentShareLimitsWidget", "Match all the limits")</MudSelectItem>
+                        </MudSelect>
+                    </SettingsSearchField>
                 </MudItem>
             }
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Seeding Limits")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Seeding Limits")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Automatically append these trackers to new downloads:")" Value="AddTrackersEnabled" ValueChanged="AddTrackersEnabledChanged" data-test-id="@TestIdHelper.For("AddTrackersEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Automatically append these trackers to new downloads:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="AddTrackersEnabled" ValueChanged="AddTrackersEnabledChanged" data-test-id="@TestIdHelper.For("AddTrackersEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("PropTabBar", "Trackers")" Value="AddTrackers" ValueChanged="AddTrackersChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AddTrackers")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("PropTabBar", "Trackers")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="AddTrackers" ValueChanged="AddTrackersChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AddTrackers")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

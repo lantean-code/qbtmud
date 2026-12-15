@@ -1,6 +1,7 @@
 using Lantean.QBTMud.Application.Services;
 using Lantean.QBTMud.Application.Services.Localization;
 using Lantean.QBTMud.Components.Options;
+using Lantean.QBTMud.Components.UI;
 using Lantean.QBTMud.Core;
 using Lantean.QBTMud.Services;
 using Microsoft.AspNetCore.Components;
@@ -14,7 +15,9 @@ namespace Lantean.QBTMud.Pages
     public partial class Options
     {
         private const string _languageReloadSnackbarKey = "options-language-reload";
+        private readonly SettingsSearchCatalog _settingsSearch = new();
         private int _preferencesVersion;
+        private bool _includeSearchFields;
 
         [Inject]
         protected IWebApiCapabilityService WebApiCapabilityService { get; set; } = default!;
@@ -86,6 +89,29 @@ namespace Lantean.QBTMud.Pages
             Preferences = preferencesResult.Value;
             var capabilities = await WebApiCapabilityService.GetCapabilityStateAsync();
             Compatibility = capabilities.CompatibilityProfile;
+        }
+
+        protected override void OnAfterRender(bool firstRender)
+        {
+            _settingsSearch.CompleteRender();
+        }
+
+        private Task PrepareSettingsSearch()
+        {
+            if (_includeSearchFields)
+            {
+                return Task.CompletedTask;
+            }
+
+            _includeSearchFields = true;
+            var render = _settingsSearch.WaitForRender();
+            StateHasChanged();
+            return render;
+        }
+
+        private void ActivateSearchTab(int tabIndex)
+        {
+            ActiveTab = tabIndex;
         }
 
         protected void PreferencesChanged(UpdatePreferences preferences)

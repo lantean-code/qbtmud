@@ -6,186 +6,232 @@
     <MudCardContent>
         <MudGrid>
             <MudItem xs="12">
-                <MudSelect T="BittorrentProtocol" Label="@LanguageLocalizer.Translate("OptionsDialog", "Peer connection protocol:")" Value="BittorrentProtocol" ValueChanged="BittorrentProtocolChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("BittorrentProtocol")">
-                    <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.TcpAndUtp">@LanguageLocalizer.Translate("OptionsDialog", "TCP and μTP")</MudSelectItem>
-                    <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.TcpOnly">@LanguageLocalizer.Translate("OptionsDialog", "TCP")</MudSelectItem>
-                    <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.UtpOnly">@LanguageLocalizer.Translate("OptionsDialog", "μTP")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Peer connection protocol:")" Context="searchLabel">
+                    <MudSelect T="BittorrentProtocol" Label="@searchLabel" Value="BittorrentProtocol" ValueChanged="BittorrentProtocolChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("BittorrentProtocol")">
+                        <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.TcpAndUtp">@LanguageLocalizer.Translate("OptionsDialog", "TCP and μTP")</MudSelectItem>
+                        <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.TcpOnly">@LanguageLocalizer.Translate("OptionsDialog", "TCP")</MudSelectItem>
+                        <MudSelectItem T="BittorrentProtocol" Value="BittorrentProtocol.UtpOnly">@LanguageLocalizer.Translate("OptionsDialog", "μTP")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
 </MudCard>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Listening Port")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Listening Port")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Port used for incoming connections:")" Value="ListenPort" ValueChanged="ListenPortChanged" Min="@MinNonNegativePortValue" Max="@MaxPortValue" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentIcon="@CustomIcons.Random" OnAdornmentClick="GenerateRandomPort" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "Set to 0 to let your system pick an unused port")" Validation="PortNonNegativeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ListenPort")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Port used for incoming connections:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="ListenPort" ValueChanged="ListenPortChanged" Min="@MinNonNegativePortValue" Max="@MaxPortValue" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentIcon="@CustomIcons.Random" OnAdornmentClick="GenerateRandomPort" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "Set to 0 to let your system pick an unused port")" Validation="PortNonNegativeValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ListenPort")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use UPnP / NAT-PMP port forwarding from my router")" Value="Upnp" ValueChanged="UpnpChanged" data-test-id="@TestIdHelper.For("Upnp")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use UPnP / NAT-PMP port forwarding from my router")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="Upnp" ValueChanged="UpnpChanged" data-test-id="@TestIdHelper.For("Upnp")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Connections Limits")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Connections Limits")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12" md="6">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Global maximum number of connections:")" Value="MaxConnecEnabled" ValueChanged="MaxConnecEnabledChanged" data-test-id="@TestIdHelper.For("MaxConnecEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Global maximum number of connections:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxConnecEnabled" ValueChanged="MaxConnecEnabledChanged" data-test-id="@TestIdHelper.For("MaxConnecEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Connections")" Value="MaxConnec" ValueChanged="MaxConnecChanged" Min="0" Disabled="@(MaxConnecEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxConnectValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxConnec")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Connections")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxConnec" ValueChanged="MaxConnecChanged" Min="0" Disabled="@(MaxConnecEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxConnectValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxConnec")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of connections per torrent:")" Value="MaxConnecPerTorrentEnabled" ValueChanged="MaxConnecPerTorrentEnabledChanged" data-test-id="@TestIdHelper.For("MaxConnecPerTorrentEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of connections per torrent:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxConnecPerTorrentEnabled" ValueChanged="MaxConnecPerTorrentEnabledChanged" data-test-id="@TestIdHelper.For("MaxConnecPerTorrentEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Connections")" Value="MaxConnecPerTorrent" ValueChanged="MaxConnecPerTorrentChanged" Min="0" Disabled="@(MaxConnecPerTorrentEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxConnecPerTorrentValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxConnecPerTorrent")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Connections")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxConnecPerTorrent" ValueChanged="MaxConnecPerTorrentChanged" Min="0" Disabled="@(MaxConnecPerTorrentEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxConnecPerTorrentValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxConnecPerTorrent")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Global maximum number of upload slots:")" Value="MaxUploadsEnabled" ValueChanged="MaxUploadsEnabledChanged" data-test-id="@TestIdHelper.For("MaxUploadsEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Global maximum number of upload slots:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxUploadsEnabled" ValueChanged="MaxUploadsEnabledChanged" data-test-id="@TestIdHelper.For("MaxUploadsEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Slots")" Value="MaxUploads" ValueChanged="MaxUploadsChanged" Min="0" Disabled="@(MaxUploadsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxUploadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxUploads")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Slots")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxUploads" ValueChanged="MaxUploadsChanged" Min="0" Disabled="@(MaxUploadsEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxUploadsValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxUploads")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of upload slots per torrent:")" Value="MaxUploadsPerTorrentEnabled" ValueChanged="MaxUploadsPerTorrentEnabledChanged" data-test-id="@TestIdHelper.For("MaxUploadsPerTorrentEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of upload slots per torrent:")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="MaxUploadsPerTorrentEnabled" ValueChanged="MaxUploadsPerTorrentEnabledChanged" data-test-id="@TestIdHelper.For("MaxUploadsPerTorrentEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Slots")" Value="MaxUploadsPerTorrent" ValueChanged="MaxUploadsPerTorrentChanged" Min="0" Disabled="@(MaxUploadsPerTorrentEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxUploadsPerTorrentValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxUploadsPerTorrent")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Slots")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="MaxUploadsPerTorrent" ValueChanged="MaxUploadsPerTorrentChanged" Min="0" Disabled="@(MaxUploadsPerTorrentEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Validation="MaxUploadsPerTorrentValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("MaxUploadsPerTorrent")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
 <MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P (Experimental)")" Value="I2pEnabled" ValueChanged="I2pEnabledChanged" data-test-id="@TestIdHelper.For("I2pEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P (Experimental)")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="I2pEnabled" ValueChanged="I2pEnabledChanged" data-test-id="@TestIdHelper.For("I2pEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Host:")" Value="I2pAddress" ValueChanged="I2pAddressChanged" Disabled="@(I2pEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("I2pAddress")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Host:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="I2pAddress" ValueChanged="I2pAddressChanged" Disabled="@(I2pEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("I2pAddress")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Value="I2pPort" ValueChanged="I2pPortChanged" Min="0" Max="65535" Disabled="@(I2pEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("I2pPort")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="I2pPort" ValueChanged="I2pPortChanged" Min="0" Max="65535" Disabled="@(I2pEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("I2pPort")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Mixed mode")" Value="I2pMixedMode" ValueChanged="I2pMixedModeChanged" Disabled="@(I2pEnabled != true)" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "If &quot;mixed mode&quot; is enabled, I2P torrents are allowed to also get peers from other sources than the tracker, and connect to regular IPs, not providing any anonymization. This may be useful if the user is not interested in the anonymization of I2P, but still wants to be able to connect to I2P peers.")" data-test-id="@TestIdHelper.For("I2pMixedMode")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Mixed mode")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="I2pMixedMode" ValueChanged="I2pMixedModeChanged" Disabled="@(I2pEnabled != true)" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "If &quot;mixed mode&quot; is enabled, I2P torrents are allowed to also get peers from other sources than the tracker, and connect to regular IPs, not providing any anonymization. This may be useful if the user is not interested in the anonymization of I2P, but still wants to be able to connect to I2P peers.")" data-test-id="@TestIdHelper.For("I2pMixedMode")" />
+                </SettingsSearchField>
             </MudItem>
             @if (Compatibility?.SupportsAdvancedI2pPreferences == true)
             {
                 <MudItem xs="12">
-                    <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable I2P Peer Exchange (I2P PeX) to find more peers (requires restart)")" Value="I2pPexEnabled" ValueChanged="I2pPexEnabledChanged" Disabled="@(I2pEnabled != true)" data-test-id="@TestIdHelper.For("I2pPexEnabled")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable I2P Peer Exchange (I2P PeX) to find more peers (requires restart)")" Context="searchLabel">
+                        <FieldSwitch Label="@searchLabel" Value="I2pPexEnabled" ValueChanged="I2pPexEnabledChanged" Disabled="@(I2pEnabled != true)" data-test-id="@TestIdHelper.For("I2pPexEnabled")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
             @if (Compatibility?.SupportsAdvancedI2pPreferences == true)
             {
                 <MudItem xs="12">
-                    <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P inbound length variance:")" Value="I2pInboundLengthVariance" ValueChanged="I2pInboundLengthVarianceChanged" Disabled="@(I2pEnabled != true)" Min="-7" Max="7" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("I2pInboundLengthVariance")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P inbound length variance:")" Context="searchLabel">
+                        <MudNumericField T="int" Label="@searchLabel" Value="I2pInboundLengthVariance" ValueChanged="I2pInboundLengthVarianceChanged" Disabled="@(I2pEnabled != true)" Min="-7" Max="7" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("I2pInboundLengthVariance")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
             @if (Compatibility?.SupportsAdvancedI2pPreferences == true)
             {
                 <MudItem xs="12">
-                    <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P outbound length variance:")" Value="I2pOutboundLengthVariance" ValueChanged="I2pOutboundLengthVarianceChanged" Disabled="@(I2pEnabled != true)" Min="-7" Max="7" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("I2pOutboundLengthVariance")" />
+                    <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "I2P outbound length variance:")" Context="searchLabel">
+                        <MudNumericField T="int" Label="@searchLabel" Value="I2pOutboundLengthVariance" ValueChanged="I2pOutboundLengthVarianceChanged" Disabled="@(I2pEnabled != true)" Min="-7" Max="7" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" data-test-id="@TestIdHelper.For("I2pOutboundLengthVariance")" />
+                    </SettingsSearchField>
                 </MudItem>
             }
         </MudGrid>
     </MudCardContent>
 </MudCard>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Proxy Server")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Proxy Server")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12" md="4">
-                <MudSelect T="ProxyType" Label="@LanguageLocalizer.Translate("OptionsDialog", "Type:")" Value="ProxyType" ValueChanged="ProxyTypeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ProxyType")">
-                    <MudSelectItem T="ProxyType" Value="ProxyType.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
-                    <MudSelectItem T="ProxyType" Value="ProxyType.Socks4">@LanguageLocalizer.Translate("OptionsDialog", "SOCKS4")</MudSelectItem>
-                    <MudSelectItem T="ProxyType" Value="ProxyType.Socks5">@LanguageLocalizer.Translate("OptionsDialog", "SOCKS5")</MudSelectItem>
-                    <MudSelectItem T="ProxyType" Value="ProxyType.Http">@LanguageLocalizer.Translate("OptionsDialog", "HTTP")</MudSelectItem>
-                </MudSelect>
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Type:")" Context="searchLabel">
+                    <MudSelect T="ProxyType" Label="@searchLabel" Value="ProxyType" ValueChanged="ProxyTypeChanged" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ProxyType")">
+                        <MudSelectItem T="ProxyType" Value="ProxyType.None">@LanguageLocalizer.Translate("OptionsDialog", "None")</MudSelectItem>
+                        <MudSelectItem T="ProxyType" Value="ProxyType.Socks4">@LanguageLocalizer.Translate("OptionsDialog", "SOCKS4")</MudSelectItem>
+                        <MudSelectItem T="ProxyType" Value="ProxyType.Socks5">@LanguageLocalizer.Translate("OptionsDialog", "SOCKS5")</MudSelectItem>
+                        <MudSelectItem T="ProxyType" Value="ProxyType.Http">@LanguageLocalizer.Translate("OptionsDialog", "HTTP")</MudSelectItem>
+                    </MudSelect>
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="4">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Host:")" Value="ProxyIp" ValueChanged="ProxyIpChanged" Disabled="ProxyDisabled" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyIp")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Host:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="ProxyIp" ValueChanged="ProxyIpChanged" Disabled="ProxyDisabled" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyIp")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="4">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Value="ProxyPort" ValueChanged="ProxyPortChanged" Min="1" Max="@ConnectionOptions.MaxPortValue" Disabled="ProxyDisabled" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyPort")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Port:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="ProxyPort" ValueChanged="ProxyPortChanged" Min="1" Max="@ConnectionOptions.MaxPortValue" Disabled="ProxyDisabled" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyPort")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Perform hostname lookup via proxy")" Value="ProxyHostnameLookup" ValueChanged="ProxyHostnameLookupChanged" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "If checked, hostname lookups are done via the proxy.")" data-test-id="@TestIdHelper.For("ProxyHostnameLookup")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Perform hostname lookup via proxy")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyHostnameLookup" ValueChanged="ProxyHostnameLookupChanged" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "If checked, hostname lookups are done via the proxy.")" data-test-id="@TestIdHelper.For("ProxyHostnameLookup")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Authentication")" Value="ProxyAuthEnabled" ValueChanged="ProxyAuthEnabledChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyAuthEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Authentication")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyAuthEnabled" ValueChanged="ProxyAuthEnabledChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyAuthEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Value="ProxyUsername" ValueChanged="ProxyUsernameChanged" Disabled="@(ProxyDisabled || ProxySocks4)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyUsername")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Username:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="ProxyUsername" ValueChanged="ProxyUsernameChanged" Disabled="@(ProxyDisabled || ProxySocks4)" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyUsername")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Value="ProxyPassword" ValueChanged="ProxyPasswordChanged" Disabled="@(ProxyDisabled || ProxySocks4)" Variant="Variant.Outlined " HelperText="@LanguageLocalizer.Translate("OptionsDialog", "Info: The password is saved unencrypted")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyPassword")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Password:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="ProxyPassword" ValueChanged="ProxyPasswordChanged" Disabled="@(ProxyDisabled || ProxySocks4)" Variant="Variant.Outlined " HelperText="@LanguageLocalizer.Translate("OptionsDialog", "Info: The password is saved unencrypted")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("ProxyPassword")" />
+                </SettingsSearchField>
             </MudItem>
 
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for BitTorrent purposes")" Value="ProxyBittorrent" ValueChanged="ProxyBittorrentChanged" Disabled="ProxyDisabled" data-test-id="@TestIdHelper.For("ProxyBittorrent")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for BitTorrent purposes")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyBittorrent" ValueChanged="ProxyBittorrentChanged" Disabled="ProxyDisabled" data-test-id="@TestIdHelper.For("ProxyBittorrent")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for peer connections")" Value="ProxyPeerConnections" ValueChanged="ProxyPeerConnectionsChanged" Disabled="@(ProxyDisabled || ProxyAuthEnabled == true)" data-test-id="@TestIdHelper.For("ProxyPeerConnections")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for peer connections")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyPeerConnections" ValueChanged="ProxyPeerConnectionsChanged" Disabled="@(ProxyDisabled || ProxyAuthEnabled == true)" data-test-id="@TestIdHelper.For("ProxyPeerConnections")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for RSS purposes")" Value="ProxyRss" ValueChanged="ProxyRssChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyRss")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for RSS purposes")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyRss" ValueChanged="ProxyRssChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyRss")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for general purposes")" Value="ProxyMisc" ValueChanged="ProxyMiscChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyMisc")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Use proxy for general purposes")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="ProxyMisc" ValueChanged="ProxyMiscChanged" Disabled="@(ProxyDisabled || ProxySocks4)" data-test-id="@TestIdHelper.For("ProxyMisc")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "IP Filtering")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "IP Filtering")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Filter path (.dat, .p2p, .p2b):")" Value="IpFilterEnabled" ValueChanged="IpFilterEnabledChanged" data-test-id="@TestIdHelper.For("IpFilterEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Filter path (.dat, .p2p, .p2b):")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="IpFilterEnabled" ValueChanged="IpFilterEnabledChanged" data-test-id="@TestIdHelper.For("IpFilterEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <PathAutocomplete Label="@LanguageLocalizer.Translate("OptionsDialog", "Filter path (.dat, .p2p, .p2b):")"
-                                  Value="@IpFilterPath"
-                                  ValueChanged="@(value => IpFilterPathChanged(value ?? string.Empty))"
-                                  Mode="DirectoryContentMode.All"
-                                  AllowFolderSelection="false"
-                                  Disabled="@(IpFilterEnabled != true)"
-                                  Immediate="true"
-                                  DebounceInterval="300"
-                                  data-test-id="@TestIdHelper.For("IpFilterPath")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Filter path (.dat, .p2p, .p2b):")" Context="searchLabel">
+                    <PathAutocomplete Label="@searchLabel"
+                                      Value="@IpFilterPath"
+                                      ValueChanged="@(value => IpFilterPathChanged(value ?? string.Empty))"
+                                      Mode="DirectoryContentMode.All"
+                                      AllowFolderSelection="false"
+                                      Disabled="@(IpFilterEnabled != true)"
+                                      Immediate="true"
+                                      DebounceInterval="300"
+                                      data-test-id="@TestIdHelper.For("IpFilterPath")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply to trackers")" Value="IpFilterTrackers" ValueChanged="IpFilterTrackersChanged" data-test-id="@TestIdHelper.For("IpFilterTrackers")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply to trackers")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="IpFilterTrackers" ValueChanged="IpFilterTrackersChanged" data-test-id="@TestIdHelper.For("IpFilterTrackers")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Manually banned IP addresses...")" Value="BannedIPs" ValueChanged="BannedIPsChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("BannedIPs")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Manually banned IP addresses...")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="BannedIPs" ValueChanged="BannedIPsChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("BannedIPs")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

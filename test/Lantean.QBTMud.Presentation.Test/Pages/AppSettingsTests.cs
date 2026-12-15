@@ -8,6 +8,7 @@ using Lantean.QBTMud.Application.Services;
 
 using Lantean.QBTMud.Components.UI;
 using Lantean.QBTMud.Components.AppSettingsTabs;
+using Lantean.QBTMud.Components.Dialogs;
 using Lantean.QBTMud.Services;
 using Microsoft.AspNetCore.Components;
 
@@ -25,6 +26,7 @@ using AppSettingsModel = Lantean.QBTMud.Core.Models.AppSettings;
 using AppSettingsPage = Lantean.QBTMud.Pages.AppSettings;
 using Lantean.QBTMud.Core.Interop;
 using Lantean.QBTMud.Core.Models;
+using MudBlazor.Extensions;
 
 namespace Lantean.QBTMud.Presentation.Test.Pages
 {
@@ -170,6 +172,35 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
             var tabPanels = target.FindComponents<MudTabPanel>();
 
             tabPanels.First().Instance.Text.Should().Be("General");
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task GIVEN_InactiveStorageTab_WHEN_SelectingAStorageOverrideFromSearch_THEN_OpensItsGroupAndReportsAnyFocusFailure(bool focusSucceeded)
+        {
+            var module = TestContext.JSInterop.SetupModule("./_content/Lantean.QBTMud.Presentation/settings-search.module.js?v=1.0.0");
+            module.SetupVoid("initializeSearchNavigation", _ => true).SetVoidResult();
+            module.SetupVoid("revealSearchOption", _ => true).SetVoidResult();
+            var focus = module.Setup<bool>("focusSetting", _ => true).SetResult(focusSucceeded);
+            var provider = TestContext.Render<MudDialogProvider>();
+            var target = RenderPage();
+            var searchButton = FindComponentByTestId<MudIconButton>(target, "SettingsSearchButton");
+
+            var open = target.InvokeAsync(() => searchButton.Instance.OnClick.InvokeAsync());
+            var dialog = provider.WaitForComponent<SettingsSearchDialog>();
+            var input = FindComponentByTestId<MudTextField<string>>(dialog, "SettingsSearchInput");
+            await dialog.InvokeAsync(() => input.Instance.ValueChanged.InvokeAsync("selected theme snapshot"));
+            var option = dialog.FindComponents<MudListItem<int?>>().Should().ContainSingle().Subject;
+            await dialog.InvokeAsync(() => option.Instance.OnClick.InvokeAsync());
+            await open.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+
+            target.FindComponent<MudTabs>().Instance.GetState(x => x.ActivePanelIndex).Should().Be(4);
+            FindComponentByTestId<MudExpansionPanel>(target, "AppSettingsStorageGroupOverridesPanel-themes").Instance.Expanded.Should().BeTrue();
+            focus.Invocations.Should().ContainSingle();
+            Mock.Get(_snackbar).Verify(snackbar => snackbar.Add(
+                "This setting is no longer available.", Severity.Warning, It.IsAny<Action<SnackbarOptions>>(), It.IsAny<string>()),
+                focusSucceeded ? Times.Never() : Times.Once());
         }
 
         [Fact]
