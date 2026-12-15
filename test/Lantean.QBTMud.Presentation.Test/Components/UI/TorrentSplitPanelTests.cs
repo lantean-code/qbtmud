@@ -47,7 +47,7 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
         [Theory]
         [InlineData(false, true, "Hash", false)]
         [InlineData(true, false, "Hash", false)]
-        [InlineData(true, true, null, false)]
+        [InlineData(true, true, null, true)]
         [InlineData(true, true, "Hash", true)]
         public async Task GIVEN_ConfigurationAndSelection_WHEN_AvailabilityChanges_THEN_ShowsOnlyEligibleDetails(bool enabled, bool available, string? hash, bool expected)
         {
@@ -76,7 +76,7 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
         }
 
         [Fact]
-        public async Task GIVEN_OpenPanel_WHEN_SelectionCleared_THEN_DetailsAreRemovedAndRestoreOnReselection()
+        public async Task GIVEN_OpenPanel_WHEN_SelectionCleared_THEN_DetailsRemainOpenAndAcceptReselection()
         {
             var target = TestContext.Render<TorrentSplitPanel>(parameters => parameters
                 .Add(component => component.Enabled, true)
@@ -85,8 +85,8 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
 
             target.Render(parameters => parameters.Add(component => component.Hash, (string?)null));
 
-            target.Instance.IsOpen.Should().BeFalse();
-            target.FindComponents<Details>().Should().BeEmpty();
+            target.Instance.IsOpen.Should().BeTrue();
+            target.FindComponent<Details>().Instance.Hash.Should().BeNull();
 
             target.Render(parameters => parameters.Add(component => component.Hash, "OtherHash"));
 
@@ -96,7 +96,7 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
         }
 
         [Fact]
-        public async Task GIVEN_OpenPanel_WHEN_HiddenAndRestored_THEN_SelectionAndSizeArePreserved()
+        public async Task GIVEN_OpenPanel_WHEN_DisabledAndReenabled_THEN_SelectionAndSizeArePreserved()
         {
             var target = TestContext.Render<TorrentSplitPanel>(parameters => parameters
                 .Add(component => component.Enabled, true)
@@ -105,12 +105,10 @@ namespace Lantean.QBTMud.Presentation.Test.Components.UI
             var size = FindComponentByTestId<MudSelect<int>>(target, "TorrentSplitSize");
             await target.InvokeAsync(() => size.Instance.ValueChanged.InvokeAsync(55));
 
-            var details = target.FindComponent<Details>();
-            await target.InvokeAsync(() => details.Instance.OnHide.InvokeAsync());
-
+            target.Render(parameters => parameters.Add(component => component.Enabled, false));
             target.Instance.IsOpen.Should().BeFalse();
 
-            await target.InvokeAsync(target.Instance.ToggleDetails);
+            target.Render(parameters => parameters.Add(component => component.Enabled, true));
 
             target.Instance.IsOpen.Should().BeTrue();
             FindComponentByTestId<MudSelect<int>>(target, "TorrentSplitSize").Instance.GetState(component => component.Value).Should().Be(55);

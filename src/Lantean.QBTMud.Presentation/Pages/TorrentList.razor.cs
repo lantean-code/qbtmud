@@ -18,8 +18,6 @@ namespace Lantean.QBTMud.Pages
 {
     public partial class TorrentList : IAsyncDisposable
     {
-        private const string _selectionStorageKey = "TorrentList.SelectedHash";
-        private bool _selectionRestored;
         private bool _disposedValue;
         private bool _shortcutsRegistered;
 
@@ -43,9 +41,6 @@ namespace Lantean.QBTMud.Pages
 
         [Inject]
         protected IAppSettingsStateService AppSettingsStateService { get; set; } = default!;
-
-        [Inject]
-        protected ISessionStorageService SessionStorage { get; set; } = default!;
 
         public ISnackbarWorkflow SnackbarWorkflow { get; set; } = default!;
 
@@ -83,23 +78,9 @@ namespace Lantean.QBTMud.Pages
 
         protected DynamicTable<MudTorrent>? Table { get; set; }
 
-        protected TorrentSplitPanel? SplitPanel { get; set; }
+        protected bool DetailsEnabled => AppSettingsStateService.Current?.TorrentSplitViewEnabled == true;
 
-        protected string? SelectedDetailsHash
-        {
-            get
-            {
-                if (SelectedItems.Count != 1)
-                {
-                    return null;
-                }
-
-                var hash = SelectedItems.Single().Hash;
-                return MainData.Torrents.ContainsKey(hash) && Torrents?.Any(torrent => torrent.Hash == hash) == true
-                    ? hash
-                    : null;
-            }
-        }
+        protected string? SelectedDetailsHash => _detailsHash is { } hash && MainData?.Torrents.ContainsKey(hash) == true ? hash : null;
 
         protected MudTorrent? ContextMenuItem { get; set; }
 
@@ -112,6 +93,11 @@ namespace Lantean.QBTMud.Pages
         private int _lastTorrentsVersion = -1;
         private bool _pendingSelectionChange;
         private Task? _locationChangeRenderTask;
+        private bool _lastDetailsEnabled;
+        private string[] _detailsOrder = [];
+        private readonly List<string> _selectionOrder = [];
+        private string? _selectionTarget;
+        private string? _detailsHash;
 
         private bool _toolbarButtonsEnabled;
         private IReadOnlyList<ColumnDefinition<MudTorrent>>? _columnsDefinitions;
@@ -142,31 +128,25 @@ namespace Lantean.QBTMud.Pages
             }
         }
 
-        protected override async Task OnParametersSetAsync()
+        protected override void OnParametersSet()
         {
-            if (Torrents is null)
+            if (Torrents is null || (_detailsHash is null && SelectedItems.Count == 0))
             {
                 return;
             }
 
-            if (!_selectionRestored && AppSettingsStateService.Current?.TorrentSplitViewEnabled == true)
+            var visible = Torrents.Select(torrent => torrent.Hash).Where(MainData.Torrents.ContainsKey).ToHashSet(StringComparer.Ordinal);
+            if (_detailsHash is { } hash && !visible.Contains(hash))
             {
-                _selectionRestored = true;
-                var hash = await SessionStorage.GetItemAsync<string>(_selectionStorageKey);
-                var torrent = Torrents.FirstOrDefault(item => item.Hash == hash);
-                if (torrent is not null)
-                {
-                    SelectedItems = [torrent];
-                    _toolbarButtonsEnabled = true;
-                    _pendingSelectionChange = true;
-                }
+                _detailsHash = FindNeighbour(hash, visible);
+                _pendingSelectionChange = true;
             }
 
-            if (SelectedItems.RemoveWhere(item => !MainData.Torrents.ContainsKey(item.Hash) || !Torrents.Any(torrent => torrent.Hash == item.Hash)) > 0)
+            if (SelectedItems.RemoveWhere(item => !visible.Contains(item.Hash)) > 0)
             {
+                _selectionOrder.RemoveAll(selected => !visible.Contains(selected));
                 _toolbarButtonsEnabled = SelectedItems.Count > 0;
                 _pendingSelectionChange = true;
-                await SessionStorage.RemoveItemAsync(_selectionStorageKey);
             }
         }
 
@@ -178,8 +158,15 @@ namespace Lantean.QBTMud.Pages
                 _lastRenderedTorrents = Torrents;
                 _lastPreferences = Preferences;
                 _lastTorrentsVersion = TorrentsVersion;
+                _lastDetailsEnabled = DetailsEnabled;
                 _lastSelectionCount = SelectedItems.Count;
                 _toolbarButtonsEnabled = _lastSelectionCount > 0;
+                return true;
+            }
+
+            if (_lastDetailsEnabled != DetailsEnabled)
+            {
+                _lastDetailsEnabled = DetailsEnabled;
                 return true;
             }
 
@@ -230,29 +217,84 @@ namespace Lantean.QBTMud.Pages
 
         protected async Task SelectedItemsChanged(HashSet<MudTorrent> selectedItems)
         {
+            var selected = selectedItems.Select(item => item.Hash).ToHashSet(StringComparer.Ordinal);
+            var previous = _selectionOrder.ToHashSet(StringComparer.Ordinal);
+            var selectionChanged = !previous.SetEquals(selected);
+            _selectionOrder.RemoveAll(hash => !selected.Contains(hash));
+            foreach (var hash in _detailsOrder.Concat(selected))
+            {
+                if (selected.Contains(hash) && previous.Add(hash))
+                {
+                    _selectionOrder.Add(hash);
+                }
+            }
+
+            if (_selectionTarget is { } target && selected.Contains(target))
+            {
+                _selectionOrder.Remove(target);
+                _selectionOrder.Add(target);
+                selectionChanged = true;
+            }
+
+            _selectionTarget = null;
+            if (selectionChanged && _selectionOrder.Count > 0)
+            {
+                _detailsHash = _selectionOrder[^1];
+            }
+
             SelectedItems = selectedItems;
             _toolbarButtonsEnabled = SelectedItems.Count > 0;
             _pendingSelectionChange = true;
-            if (AppSettingsStateService.Current?.TorrentSplitViewEnabled == true)
-            {
-                if (SelectedDetailsHash is { } hash)
-                {
-                    await SessionStorage.SetItemAsync(_selectionStorageKey, hash);
-                }
-                else
-                {
-                    await SessionStorage.RemoveItemAsync(_selectionStorageKey);
-                }
-            }
             await InvokeAsync(StateHasChanged);
         }
 
-        private async Task ToggleDetailsPanel()
+        private void SelectionTargetChanged(MudTorrent torrent)
         {
-            if (SplitPanel is not null)
+            _selectionTarget = torrent.Hash;
+        }
+
+        private void OrderedItemsChanged(IReadOnlyList<MudTorrent> items)
+        {
+            var order = items.Select(item => item.Hash).Where(hash => MainData?.Torrents.ContainsKey(hash) == true).ToArray();
+            var visible = order.ToHashSet(StringComparer.Ordinal);
+            if (_detailsHash is null || !visible.Contains(_detailsHash))
             {
-                await SplitPanel.ToggleDetails();
+                var replacement = FindNeighbour(_detailsHash, visible) ?? order.FirstOrDefault();
+                if (_detailsHash != replacement)
+                {
+                    _detailsHash = replacement;
+                    _pendingSelectionChange = true;
+                }
             }
+
+            _detailsOrder = order;
+        }
+
+        private string? FindNeighbour(string? hash, HashSet<string> visible)
+        {
+            var previousIndex = Array.IndexOf(_detailsOrder, hash);
+            if (previousIndex < 0)
+            {
+                return null;
+            }
+
+            for (var index = previousIndex - 1; index >= 0; index--)
+            {
+                if (visible.Contains(_detailsOrder[index]))
+                {
+                    return _detailsOrder[index];
+                }
+            }
+
+            for (var index = previousIndex + 1; index < _detailsOrder.Length; index++)
+            {
+                if (visible.Contains(_detailsOrder[index]))
+                {
+                    return _detailsOrder[index];
+                }
+            }
+
+            return null;
         }
 
         protected async Task SortDirectionChangedHandler(SortDirection sortDirection)

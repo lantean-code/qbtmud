@@ -3,7 +3,7 @@
 
 <div class="dynamic-table-host" tabindex="0" @onfocusin="this.AsNonRenderingEventHandler(TableFocused)" @onfocusout="this.AsNonRenderingEventHandler(TableBlurred)">
 <MudTable
-    Items="OrderedItems" 
+    Items="GetItemsForRender()"
     T="T" 
     Hover="Hover"
     FixedHeader="true" 

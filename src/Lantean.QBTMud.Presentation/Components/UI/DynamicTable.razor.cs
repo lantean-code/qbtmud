@@ -116,6 +116,14 @@ namespace Lantean.QBTMud.Components.UI
         [Parameter]
         public HashSet<T> SelectedItems { get; set; } = [];
 
+        /// <summary>Gets or sets the callback for the row targeted by a multi-selection gesture.</summary>
+        [Parameter]
+        public EventCallback<T> SelectionTargetChanged { get; set; }
+
+        /// <summary>Gets or sets the callback for changes to the displayed item order.</summary>
+        [Parameter]
+        public EventCallback<IReadOnlyList<T>> OrderedItemsChanged { get; set; }
+
         protected HashSet<string> SelectedColumns { get; set; } = [];
 
         private bool IsRowInteractive => MultiSelection || SelectOnRowClick || OnRowClick.HasDelegate;
@@ -164,6 +172,8 @@ namespace Lantean.QBTMud.Components.UI
         private bool _hasKeyboardFocus;
 
         private bool _disposedValue;
+        private IReadOnlyList<T>? _renderedOrder;
+        private IReadOnlyList<T>? _publishedOrder;
 
         protected override async Task OnInitializedAsync()
         {
@@ -308,6 +318,12 @@ namespace Lantean.QBTMud.Components.UI
             {
                 await RegisterKeyboardHandlersAsync();
             }
+
+            if (_initialized && _renderedOrder is { } order && (_publishedOrder is null || !_publishedOrder.SequenceEqual(order)))
+            {
+                _publishedOrder = order;
+                await OrderedItemsChanged.InvokeAsync(order);
+            }
         }
 
         /// <summary>
@@ -344,6 +360,20 @@ namespace Lantean.QBTMud.Components.UI
             }
 
             return Items.OrderByDirection(_sortDirection, sortSelector);
+        }
+
+        private IEnumerable<T>? GetItemsForRender()
+        {
+            var items = OrderedItems;
+            if (!OrderedItemsChanged.HasDelegate)
+            {
+                _renderedOrder = null;
+                _publishedOrder = null;
+                return items;
+            }
+
+            _renderedOrder = items?.ToArray() ?? [];
+            return items is null ? null : _renderedOrder;
         }
 
         protected IReadOnlyList<ColumnDefinition<T>> GetColumns()
@@ -492,7 +522,7 @@ namespace Lantean.QBTMud.Components.UI
                         SelectedItems.Add(eventArgs.Item);
                     }
                 }
-                await SelectedItemsChangedInternal(SelectedItems);
+                await NotifyTargetedSelection(eventArgs.Item);
             }
             else if (SelectOnRowClick)
             {
@@ -674,7 +704,7 @@ namespace Lantean.QBTMud.Components.UI
             if (addSelection)
             {
                 SelectedItems.Add(orderedItems[nextIndex]);
-                await SelectedItemsChangedInternal(SelectedItems);
+                await NotifyTargetedSelection(orderedItems[nextIndex]);
                 return;
             }
 
@@ -719,7 +749,7 @@ namespace Lantean.QBTMud.Components.UI
 
                 SelectedItems.Clear();
                 SelectedItems.Add(item);
-                await SelectedItemsChangedInternal(SelectedItems);
+                await NotifyTargetedSelection(item);
                 return;
             }
 
@@ -840,6 +870,16 @@ namespace Lantean.QBTMud.Components.UI
             SelectedItems = selectedItems;
         }
 
+        private async Task NotifyTargetedSelection(T item)
+        {
+            if (SelectionTargetChanged.HasDelegate && SelectedItems.Contains(item))
+            {
+                await SelectionTargetChanged.InvokeAsync(item);
+            }
+
+            await SelectedItemsChangedInternal(SelectedItems);
+        }
+
         protected async Task SelectedItemChangedInternal(T item)
         {
             if (MultiSelection)
@@ -899,7 +939,7 @@ namespace Lantean.QBTMud.Components.UI
 
                 SelectedItems.Clear();
                 SelectedItems.Add(item);
-                await SelectedItemsChangedInternal(SelectedItems);
+                await NotifyTargetedSelection(item);
             }
             else
             {
