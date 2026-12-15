@@ -104,6 +104,8 @@ namespace Lantean.QBTMud.TestSupport.Infrastructure
             Services.AddScoped<IDialogWorkflow, DialogWorkflow>();
             Services.AddScoped<IApiFeedbackWorkflow, ApiFeedbackWorkflow>();
             Services.AddScoped<IAppSettingsService, AppSettingsService>();
+            Services.AddSingleton(Mock.Of<IAppBuildInfoService>(service =>
+                service.GetCurrentBuildInfo() == new AppBuildInfo("Version", "Source")));
             var capabilities = Mock.Of<IWebApiCapabilityService>();
             Mock.Get(capabilities).Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new WebApiCapabilityState(null, false));

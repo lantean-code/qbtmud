@@ -43,6 +43,11 @@ namespace Lantean.QBTMud.Core.Models
         public bool SpeedHistoryEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets whether dropped torrent files are added immediately with qBittorrent defaults.
+        /// </summary>
+        public bool QuickAddDroppedTorrents { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether startup update checks are enabled.
         /// </summary>
         public bool UpdateChecksEnabled { get; set; } = true;
@@ -106,6 +111,7 @@ namespace Lantean.QBTMud.Core.Models
             }
 
             return left.SpeedHistoryEnabled == right.SpeedHistoryEnabled
+                && left.QuickAddDroppedTorrents == right.QuickAddDroppedTorrents
                 && left.UpdateChecksEnabled == right.UpdateChecksEnabled
                 && left.NotificationsEnabled == right.NotificationsEnabled
                 && left.ThemeModePreference == right.ThemeModePreference
@@ -128,6 +134,7 @@ namespace Lantean.QBTMud.Core.Models
             return new AppSettings
             {
                 SpeedHistoryEnabled = SpeedHistoryEnabled,
+                QuickAddDroppedTorrents = QuickAddDroppedTorrents,
                 UpdateChecksEnabled = UpdateChecksEnabled,
                 NotificationsEnabled = NotificationsEnabled,
                 ThemeModePreference = ThemeModePreference,

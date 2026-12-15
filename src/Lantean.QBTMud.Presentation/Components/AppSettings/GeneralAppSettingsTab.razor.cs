@@ -27,6 +27,12 @@ namespace Lantean.QBTMud.Components.AppSettingsTabs
             await SettingsChanged.InvokeAsync();
         }
 
+        private async Task OnQuickAddDroppedTorrentsChanged(bool value)
+        {
+            Settings.QuickAddDroppedTorrents = value;
+            await SettingsChanged.InvokeAsync();
+        }
+
         private string TranslateSettings(string source, params object[] arguments)
         {
             return LanguageLocalizer.Translate("AppSettings", source, arguments);

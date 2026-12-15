@@ -14,6 +14,13 @@
                              HelperText="@TranslateSettings("Keep a local history of transfer speeds for the Speed page.")"
                              data-test-id="@TestIdHelper.For("AppSettingsSpeedHistoryEnabled")" />
             </MudItem>
+            <MudItem xs="12">
+                <FieldSwitch Value="@Settings.QuickAddDroppedTorrents"
+                             ValueChanged="OnQuickAddDroppedTorrentsChanged"
+                             Label="@TranslateSettings("Quick add dropped torrents")"
+                             HelperText="@TranslateSettings("Add dropped torrent files immediately using qBittorrent's default download settings.")"
+                             data-test-id="@TestIdHelper.For("AppSettingsQuickAddDroppedTorrents")" />
+            </MudItem>
         </MudGrid>
     </MudCardContent>
 </MudCard>

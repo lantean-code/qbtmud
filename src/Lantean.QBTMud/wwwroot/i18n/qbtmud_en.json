@@ -1,4 +1,9 @@
 {
+  "AppSettings|Quick add dropped torrents": "Quick add dropped torrents",
+  "AppSettings|Add dropped torrent files immediately using qBittorrent's default download settings.": "Add dropped torrent files immediately using qBittorrent's default download settings.",
+  "AppTorrentFileDrop|Drop torrent files to add them": "Drop torrent files to add them",
+  "AppTorrentFileDrop|Only .torrent files can be added.": "Only .torrent files can be added.",
+  "AppTorrentFileDrop|Drop up to %1 torrent files at a time.": "Drop up to %1 torrent files at a time.",
   "AppTorrentSplit|Custom size...": "Custom size...",
   "AppTorrentSplit|Enter a percentage from 0 to 100.": "Enter a percentage from 0 to 100.",
   "AppPiecesProgressSvg|%1% complete": "%1% complete",
