@@ -83,57 +83,35 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
         }
 
         [Fact]
-        public async Task GIVEN_SplitViewEnabled_WHEN_SelectionChanges_THEN_OnlyOneVisibleTorrentOpensDetails()
+        public async Task GIVEN_SplitViewEnabled_WHEN_RowAndCheckboxSelectionChanges_THEN_ShowsTheMostRecentlySelectedTorrent()
         {
-            var settings = Core.Models.AppSettings.Default;
-            settings.TorrentSplitViewEnabled = true;
-            TestContext.Services.GetRequiredService<IAppSettingsStateService>().SetSettings(settings);
-            TestContext.JSInterop.SetupModule("./_content/Lantean.QBTMud.Presentation/torrent-split-panel.module.js?v=Version");
-            TestContext.ComponentFactories.AddStub<Details>();
+            EnableSplitView();
             var first = CreateTorrent("FirstHash", "FirstName");
             var second = CreateTorrent("SecondHash", "SecondName");
-            var target = RenderWithDefaults([first, second]);
+            var third = CreateTorrent("ThirdHash", "ThirdName");
+            var target = RenderWithDefaults([first, second, third]);
             var panel = target.FindComponent<TorrentSplitPanel>();
             await target.InvokeAsync(() => panel.Instance.SetAvailability(true));
 
-            panel.Instance.IsOpen.Should().BeFalse();
-
-            var table = target.FindComponent<DynamicTable<MudTorrent>>();
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([first]));
-
             panel.Instance.IsOpen.Should().BeTrue();
-            target.FindComponent<Stub<Details>>().Instance.Parameters.Get(component => component.Hash).Should().Be("FirstHash");
+            panel.Instance.Hash.Should().Be(first.Hash);
 
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([second]));
+            var table = target.FindComponent<MudTable<MudTorrent>>();
+            await ClickTorrent(table, third, new MouseEventArgs());
+            panel.Instance.Hash.Should().Be(third.Hash);
 
-            target.FindComponent<Stub<Details>>().Instance.Parameters.Get(component => component.Hash).Should().Be("SecondHash");
+            await ClickTorrent(table, first, new MouseEventArgs { ShiftKey = true });
+            panel.Instance.Hash.Should().Be(first.Hash);
 
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([first, second]));
+            await ClickTorrent(table, first, new MouseEventArgs { CtrlKey = true });
+            panel.Instance.Hash.Should().Be(second.Hash);
 
-            panel.Instance.IsOpen.Should().BeFalse();
-            FindComponentByTestId<MudIconButton>(target, "TorrentListToolbarViewDetails").Instance.Disabled.Should().BeFalse();
+            await table.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([second, third, first]));
+            panel.Instance.Hash.Should().Be(first.Hash);
 
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([]));
-
-            panel.Instance.IsOpen.Should().BeFalse();
-
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([first]));
-            var toggle = FindComponentByTestId<MudIconButton>(target, "TorrentListToggleDetailsPanel");
-            await target.InvokeAsync(() => toggle.Instance.OnClick.InvokeAsync(new MouseEventArgs()));
-            panel.Instance.IsOpen.Should().BeFalse();
-            await target.InvokeAsync(() => toggle.Instance.OnClick.InvokeAsync(new MouseEventArgs()));
+            await table.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([]));
             panel.Instance.IsOpen.Should().BeTrue();
-
-            target.Instance.Torrents = [second];
-            target.Instance.TorrentsVersion++;
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([first]));
-
-            panel.Instance.IsOpen.Should().BeFalse();
-
-            target.Instance.MainData.Torrents.Remove(second.Hash);
-            await target.InvokeAsync(() => table.Instance.SelectedItemsChanged.InvokeAsync([second]));
-
-            panel.Instance.IsOpen.Should().BeFalse();
+            panel.Instance.Hash.Should().Be(first.Hash);
         }
 
         [Fact]
@@ -151,29 +129,90 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
         }
 
         [Fact]
-        public async Task GIVEN_PreviouslySelectedTorrent_WHEN_ReturningToList_THEN_RestoresSelectionAndPrunesFilteredItems()
+        public async Task GIVEN_SplitViewEnabled_WHEN_ExtendingSelectionWithTheKeyboard_THEN_ShowsTheNewBoundaryRow()
         {
-            var settings = Core.Models.AppSettings.Default;
-            settings.TorrentSplitViewEnabled = true;
-            TestContext.Services.GetRequiredService<IAppSettingsStateService>().SetSettings(settings);
-            TestContext.JSInterop.SetupModule("./_content/Lantean.QBTMud.Presentation/torrent-split-panel.module.js?v=Version");
-            TestContext.ComponentFactories.AddStub<Details>();
-            var torrent = CreateTorrent("Hash", "Name");
-            await TestContext.Services.GetRequiredService<ISessionStorageService>().SetItemAsync("TorrentList.SelectedHash", torrent.Hash, Xunit.TestContext.Current.CancellationToken);
-
-            var torrents = new List<MudTorrent> { torrent };
-            var target = RenderWithDefaults(torrents);
+            EnableSplitView();
+            var handlers = new List<(KeyboardEvent Criteria, Func<KeyboardEvent, Task> Handler)>();
+            Mock.Get(_keyboardService).Setup(service => service.RegisterKeypressEvent(It.IsAny<KeyboardEvent>(), It.IsAny<Func<KeyboardEvent, Task>>()))
+                .Callback<KeyboardEvent, Func<KeyboardEvent, Task>>((criteria, handler) => handlers.Add((criteria, handler)))
+                .Returns(Task.CompletedTask);
+            var first = CreateTorrent("FirstHash", "A");
+            var second = CreateTorrent("SecondHash", "B");
+            var third = CreateTorrent("ThirdHash", "C");
+            var target = RenderWithDefaults([first, second, third]);
             var panel = target.FindComponent<TorrentSplitPanel>();
             await target.InvokeAsync(() => panel.Instance.SetAvailability(true));
+            await ClickTorrent(target.FindComponent<MudTable<MudTorrent>>(), second, new MouseEventArgs());
+            await target.Find(".dynamic-table-host").FocusInAsync(new FocusEventArgs());
+            var down = handlers.Single(item => item.Criteria.Key == "ArrowDown" && item.Criteria.ShiftKey).Handler;
+            var up = handlers.Single(item => item.Criteria.Key == "ArrowUp" && item.Criteria.ShiftKey).Handler;
 
+            await target.InvokeAsync(() => down(new KeyboardEvent("ArrowDown") { ShiftKey = true }));
+            panel.Instance.Hash.Should().Be(third.Hash);
+
+            await target.InvokeAsync(() => up(new KeyboardEvent("ArrowUp") { ShiftKey = true }));
+            panel.Instance.Hash.Should().Be(first.Hash);
             panel.Instance.IsOpen.Should().BeTrue();
-            target.FindComponent<DynamicTable<MudTorrent>>().Instance.SelectedItems.Should().ContainSingle(item => item.Hash == torrent.Hash);
+        }
+
+        [Fact]
+        public async Task GIVEN_SortedDetailsList_WHEN_TorrentsAreLoadedAndRemoved_THEN_UsesVisibleOrderAndKeepsThePaneOpen()
+        {
+            EnableSplitView();
+            var first = CreateTorrent("FirstHash", "A");
+            var second = CreateTorrent("SecondHash", "B");
+            var third = CreateTorrent("ThirdHash", "C");
+            var torrents = new List<MudTorrent>();
+            var mainData = CreateMainData();
+            var target = TestContext.Render<CascadingValue<int>>(parameters => parameters
+                .Add(provider => provider.Name, "TorrentsVersion")
+                .Add(provider => provider.Value, 1)
+                .AddCascadingValue(mainData)
+                .AddCascadingValue<IReadOnlyList<MudTorrent>>(torrents)
+                .AddChildContent<TorrentList>());
+            var panel = target.FindComponent<TorrentSplitPanel>();
+            await panel.InvokeAsync(() => panel.Instance.SetAvailability(true));
+            panel.Instance.IsOpen.Should().BeTrue();
+            panel.Instance.Hash.Should().BeNull();
+
+            var sort = FindComponentByTestId<SortLabel>(target, "SortLabel-name");
+            await sort.InvokeAsync(() => sort.Instance.SortDirectionChanged.InvokeAsync(SortDirection.Descending));
+            torrents.AddRange([first, third, second]);
+            foreach (var torrent in torrents)
+            {
+                mainData.Torrents.Add(torrent.Hash, torrent);
+            }
+
+            UpdateVersion(2);
+            target.WaitForAssertion(() => panel.Instance.Hash.Should().Be(third.Hash), TimeSpan.FromSeconds(5));
+            var table = target.FindComponent<MudTable<MudTorrent>>();
+            await ClickTorrent(table, second, new MouseEventArgs());
+            panel.Instance.Hash.Should().Be(second.Hash);
+
+            torrents.Remove(second);
+            mainData.Torrents.Remove(second.Hash);
+            UpdateVersion(3);
+            target.WaitForAssertion(() => panel.Instance.Hash.Should().Be(third.Hash), TimeSpan.FromSeconds(5));
+            target.FindComponent<DynamicTable<MudTorrent>>().Instance.SelectedItems.Should().BeEmpty();
+
+            torrents.Remove(third);
+            mainData.Torrents.Remove(third.Hash);
+            UpdateVersion(4);
+            target.WaitForAssertion(() => panel.Instance.Hash.Should().Be(first.Hash), TimeSpan.FromSeconds(5));
 
             torrents.Clear();
-            target.Render();
+            mainData.Torrents.Clear();
+            UpdateVersion(5);
+            target.WaitForAssertion(() => panel.Instance.Hash.Should().BeNull(), TimeSpan.FromSeconds(5));
+            panel.Instance.IsOpen.Should().BeTrue();
 
-            panel.Instance.IsOpen.Should().BeFalse();
-            target.FindComponent<DynamicTable<MudTorrent>>().Instance.SelectedItems.Should().BeEmpty();
+            void UpdateVersion(int version)
+            {
+                target.Render(parameters => parameters
+                    .Add(provider => provider.Name, "TorrentsVersion")
+                    .Add(provider => provider.Value, version)
+                    .AddChildContent<TorrentList>());
+            }
         }
 
         [Fact]
@@ -685,6 +724,21 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
                 .ToList();
 
             invalidColumns.Should().BeEmpty();
+        }
+
+        private void EnableSplitView()
+        {
+            var settings = Core.Models.AppSettings.Default;
+            settings.TorrentSplitViewEnabled = true;
+            TestContext.Services.GetRequiredService<IAppSettingsStateService>().SetSettings(settings);
+            TestContext.JSInterop.SetupModule("./_content/Lantean.QBTMud.Presentation/torrent-split-panel.module.js?v=Version");
+            TestContext.ComponentFactories.AddStub<Details>();
+        }
+
+        private static Task ClickTorrent(IRenderedComponent<MudTable<MudTorrent>> table, MudTorrent torrent, MouseEventArgs mouse)
+        {
+            var args = new TableRowClickEventArgs<MudTorrent>(mouse, new MudTr(), torrent);
+            return table.InvokeAsync(() => table.Instance.OnRowClick.InvokeAsync(args));
         }
 
         private IRenderedComponent<TorrentList> RenderWithDefaults(IReadOnlyList<MudTorrent>? torrents = null)

@@ -1,0 +1,5 @@
+<MudTabPanel Text="@Name" @attributes="AdditionalAttributes">
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
+</MudTabPanel>

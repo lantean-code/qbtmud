@@ -1,46 +1,50 @@
 @inherits Options
 @using QBittorrent.ApiClient.Models
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Global Rate Limits")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Global Rate Limits")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload:")" Value="UpLimit" ValueChanged="UpLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="UpLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("UpLimit")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="UpLimit" ValueChanged="UpLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="UpLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("UpLimit")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Download:")" Value="DlLimit" ValueChanged="DlLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="DlLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DlLimit")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Download:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="DlLimit" ValueChanged="DlLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="DlLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("DlLimit")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Alternative Rate Limits")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Alternative Rate Limits")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload:")" Value="AltUpLimit" ValueChanged="AltUpLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="AltUpLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AltUpLimit")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Upload:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="AltUpLimit" ValueChanged="AltUpLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="AltUpLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AltUpLimit")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Download:")" Value="AltDlLimit" ValueChanged="AltDlLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="AltDlLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AltDlLimit")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Download:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="AltDlLimit" ValueChanged="AltDlLimitChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "KiB/s")" HelperText="@LanguageLocalizer.Translate("OptionsDialog", "0 means unlimited")" Validation="AltDlLimitValidation" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("AltDlLimit")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Schedule the use of alternative rate limits")" Value="SchedulerEnabled" ValueChanged="SchedulerEnabledChanged" data-test-id="@TestIdHelper.For("SchedulerEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Schedule the use of alternative rate limits")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="SchedulerEnabled" ValueChanged="SchedulerEnabledChanged" data-test-id="@TestIdHelper.For("SchedulerEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTimePicker Label="@LanguageLocalizer.Translate("OptionsDialog", "From:")" Editable="true" Time="ScheduleFrom" TimeChanged="ScheduleFromChanged" Disabled="@(SchedulerEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ScheduleFrom")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "From:")" Context="searchLabel">
+                    <MudTimePicker Label="@searchLabel" Editable="true" Time="ScheduleFrom" TimeChanged="ScheduleFromChanged" Disabled="@(SchedulerEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ScheduleFrom")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12" md="6">
-                <MudTimePicker Label="@LanguageLocalizer.Translate("OptionsDialog", "To:")" Editable="true" Time="ScheduleTo" TimeChanged="ScheduleToChanged" Disabled="@(SchedulerEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ScheduleTo")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "To:")" Context="searchLabel">
+                    <MudTimePicker Label="@searchLabel" Editable="true" Time="ScheduleTo" TimeChanged="ScheduleToChanged" Disabled="@(SchedulerEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("ScheduleTo")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
                 <MudSelect T="SchedulerDays" Value="SchedulerDays" ValueChanged="SchedulerDaysChanged" Disabled="@(SchedulerEnabled != true)" Variant="Variant.Outlined" ShrinkLabel="true" data-test-id="@TestIdHelper.For("SchedulerDays")">
@@ -58,25 +62,26 @@
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "Rate Limits Settings")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "Rate Limits Settings")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to µTP protocol")" Value="LimitUtpRate" ValueChanged="LimitUtpRateChanged" data-test-id="@TestIdHelper.For("LimitUtpRate")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to µTP protocol")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="LimitUtpRate" ValueChanged="LimitUtpRateChanged" data-test-id="@TestIdHelper.For("LimitUtpRate")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to transport overhead")" Value="LimitTcpOverhead" ValueChanged="LimitTcpOverheadChanged" data-test-id="@TestIdHelper.For("LimitTcpOverhead")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to transport overhead")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="LimitTcpOverhead" ValueChanged="LimitTcpOverheadChanged" data-test-id="@TestIdHelper.For("LimitTcpOverhead")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to peers on LAN")" Value="LimitLanPeers" ValueChanged="LimitLanPeersChanged" data-test-id="@TestIdHelper.For("LimitLanPeers")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Apply rate limit to peers on LAN")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="LimitLanPeers" ValueChanged="LimitLanPeersChanged" data-test-id="@TestIdHelper.For("LimitLanPeers")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

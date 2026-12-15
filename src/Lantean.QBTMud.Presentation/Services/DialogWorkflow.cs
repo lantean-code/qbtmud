@@ -3,6 +3,7 @@ using Lantean.QBTMud.Application.Services.Localization;
 using Lantean.QBTMud.Components.Dialogs;
 using Lantean.QBTMud.Core.Filter;
 using Lantean.QBTMud.Core.Models;
+using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using QBittorrent.ApiClient;
 using QBittorrent.ApiClient.Models;
@@ -144,9 +145,14 @@ namespace Lantean.QBTMud.Services
         }
 
         /// <inheritdoc />
-        public async Task InvokeAddTorrentFileDialog()
+        public async Task InvokeAddTorrentFileDialog(IReadOnlyList<IBrowserFile>? initialFiles = null)
         {
             var parameters = new DialogParameters();
+            if (initialFiles is not null)
+            {
+                parameters.Add(nameof(AddTorrentFileDialog.InitialFiles), initialFiles);
+            }
+
             AddCurrentPreferences(parameters, nameof(AddTorrentFileDialog.Preferences));
 
             var result = await _dialogService.ShowAsync<AddTorrentFileDialog>(
@@ -160,10 +166,21 @@ namespace Lantean.QBTMud.Services
             }
 
             var options = (AddTorrentFileOptions)dialogResult.Data;
+            await UploadTorrentFiles(options.Files, CreateAddTorrentParams(options));
+        }
+
+        /// <inheritdoc />
+        public Task AddTorrentFilesWithDefaults(IReadOnlyList<IBrowserFile> files)
+        {
+            return UploadTorrentFiles(files, new AddTorrentParams());
+        }
+
+        private async Task UploadTorrentFiles(IReadOnlyList<IBrowserFile> browserFiles, AddTorrentParams addTorrentParams)
+        {
             var streams = new List<Stream>();
             var files = new Dictionary<string, Stream>();
 
-            foreach (var file in options.Files)
+            foreach (var file in browserFiles)
             {
                 try
                 {
@@ -181,7 +198,6 @@ namespace Lantean.QBTMud.Services
                 }
             }
 
-            var addTorrentParams = CreateAddTorrentParams(options);
             addTorrentParams.Torrents = files;
 
             AddTorrentResult? addTorrentResult = null;

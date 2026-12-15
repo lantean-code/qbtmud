@@ -10,9 +10,9 @@
                 <MudIconButton Icon="@Icons.Material.Outlined.NavigateBefore" OnClick="NavigateBack" title="Back to torrent list" />
                 <MudDivider Vertical="true" />
             }
-            @if (Hash is not null && !Embedded)
+            @if (!Embedded && DisplayedHash is { } actionHash)
             {
-                <TorrentActions RenderType="RenderType.InitialIconsOnly" Hashes="@([DisplayedHash!])" Torrents="MainData.Torrents" Preferences="Preferences" Tags="@this.MainData.Tags" Categories="@this.MainData.Categories" />
+                <TorrentActions RenderType="RenderType.InitialIconsOnly" Hashes="@([actionHash])" Torrents="MainData.Torrents" Preferences="Preferences" Tags="@this.MainData.Tags" Categories="@this.MainData.Categories" />
             }
             <MudDivider Vertical="true" />
             <ToolbarTitle Class="pl-5">@Name</ToolbarTitle>
@@ -20,32 +20,50 @@
             {
                 <MudSpacer />
                 @HeaderContent
-                <MudIconButton Icon="@Icons.Material.Outlined.OpenInFull" OnClick="OpenFullPage" title="@LanguageLocalizer.Translate("AppTorrentSplit", "Open full page")" data-test-id="@TestIdHelper.For("TorrentDetailsOpenFullPage")" />
-                <MudIconButton Icon="@Icons.Material.Outlined.Close" OnClick="OnHide" title="@LanguageLocalizer.Translate("AppTorrentSplit", "Hide panel")" data-test-id="@TestIdHelper.For("TorrentDetailsHidePanel")" />
+                <MudIconButton Icon="@Icons.Material.Outlined.OpenInFull" Disabled="@(!HasTorrent)" OnClick="OpenFullPage" title="@LanguageLocalizer.Translate("AppTorrentSplit", "Open full page")" data-test-id="@TestIdHelper.For("TorrentDetailsOpenFullPage")" />
+                @if (OnHide.HasDelegate)
+                {
+                    <MudIconButton Icon="@Icons.Material.Outlined.Close" OnClick="OnHide" title="@LanguageLocalizer.Translate("AppTorrentSplit", "Hide panel")" data-test-id="@TestIdHelper.For("TorrentDetailsHidePanel")" />
+                }
             }
         </MudToolBar>
     </ToolbarContent>
 
     <ChildContent>
-        @if (ShowTabs)
+        @if (HasTorrent || Embedded)
         {
             <CascadingValue Value="RefreshInterval" Name="RefreshInterval">
                 <CascadingValue Value="_piecesLayoutState" IsFixed="true">
                     <MudTabs Elevation="2" ApplyEffectsToContainer="true" @bind-ActivePanelIndex="ActiveTab" KeepPanelsAlive="true" Border="true">
                         <MudTabPanel Text="@LanguageLocalizer.Translate("PropTabBar", "General")">
-                            <GeneralTab Hash="@Hash" TorrentProgress="@TorrentProgress" Active="@(ActiveTab == 0)" PiecesExpanded="_piecesExpanded" PiecesExpandedChanged="OnPiecesExpandedChanged" DisplayedHashChanged="OnGeneralDisplayedHashChanged" />
+                            @if (HasTorrent)
+                            {
+                                <GeneralTab Hash="@Hash" TorrentProgress="@TorrentProgress" Active="@(ActiveTab == 0)" PiecesExpanded="_piecesExpanded" PiecesExpandedChanged="OnPiecesExpandedChanged" DisplayedHashChanged="OnGeneralDisplayedHashChanged" />
+                            }
                         </MudTabPanel>
                         <MudTabPanel Text="@LanguageLocalizer.Translate("PropTabBar", "Trackers")">
-                            <TrackersTab Hash="@Hash" Active="@(ActiveTab == 1)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(1, hash))" />
+                            @if (HasTorrent)
+                            {
+                                <TrackersTab Hash="@Hash" Active="@(ActiveTab == 1)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(1, hash))" />
+                            }
                         </MudTabPanel>
                         <MudTabPanel Text="@LanguageLocalizer.Translate("PropTabBar", "Peers")">
-                            <PeersTab Hash="@Hash" Active="@(ActiveTab == 2)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(2, hash))" />
+                            @if (HasTorrent)
+                            {
+                                <PeersTab Hash="@Hash" Active="@(ActiveTab == 2)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(2, hash))" />
+                            }
                         </MudTabPanel>
                         <MudTabPanel Text="@LanguageLocalizer.Translate("PropTabBar", "HTTP Sources")">
-                            <WebSeedsTab Hash="@Hash" Active="@(ActiveTab == 3)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(3, hash))" />
+                            @if (HasTorrent)
+                            {
+                                <WebSeedsTab Hash="@Hash" Active="@(ActiveTab == 3)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(3, hash))" />
+                            }
                         </MudTabPanel>
                         <MudTabPanel Text="@LanguageLocalizer.Translate("PropTabBar", "Content")">
-                            <FilesTab Hash="@Hash" Active="@(ActiveTab == 4)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(4, hash))" />
+                            @if (HasTorrent)
+                            {
+                                <FilesTab Hash="@Hash" Active="@(ActiveTab == 4)" DisplayedHashChanged="@(hash => OnTabDisplayedHashChanged(4, hash))" />
+                            }
                         </MudTabPanel>
                     </MudTabs>
                 </CascadingValue>

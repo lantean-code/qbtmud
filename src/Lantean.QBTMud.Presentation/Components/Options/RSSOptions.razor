@@ -1,36 +1,34 @@
 @inherits Options
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "RSS Reader")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "RSS Reader")" Class="ml-4 mr-4 mb-4 mt-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable fetching RSS feeds")" Value="RssProcessingEnabled" ValueChanged="RssProcessingEnabledChanged" data-test-id="@TestIdHelper.For("RssProcessingEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable fetching RSS feeds")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="RssProcessingEnabled" ValueChanged="RssProcessingEnabledChanged" data-test-id="@TestIdHelper.For("RssProcessingEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Feeds refresh interval:")" Value="RssRefreshInterval" ValueChanged="RssRefreshIntervalChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "min")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("RssRefreshInterval")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Feeds refresh interval:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="RssRefreshInterval" ValueChanged="RssRefreshIntervalChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Adornment="Adornment.End" AdornmentText="@LanguageLocalizer.Translate("OptionsDialog", "min")" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("RssRefreshInterval")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudNumericField T="int" Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of articles per feed:")" Value="RssMaxArticlesPerFeed" ValueChanged="RssMaxArticlesPerFeedChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("RssMaxArticlesPerFeed")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Maximum number of articles per feed:")" Context="searchLabel">
+                    <MudNumericField T="int" Label="@searchLabel" Value="RssMaxArticlesPerFeed" ValueChanged="RssMaxArticlesPerFeedChanged" Min="0" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" data-test-id="@TestIdHelper.For("RssMaxArticlesPerFeed")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "RSS Torrent Auto Downloader")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "RSS Torrent Auto Downloader")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable auto downloading of RSS torrents")" Value="RssAutoDownloadingEnabled" ValueChanged="RssAutoDownloadingEnabledChanged" data-test-id="@TestIdHelper.For("RssAutoDownloadingEnabled")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Enable auto downloading of RSS torrents")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="RssAutoDownloadingEnabled" ValueChanged="RssAutoDownloadingEnabledChanged" data-test-id="@TestIdHelper.For("RssAutoDownloadingEnabled")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
                 <MudButton OnClick="OpenRssRulesDialog"
@@ -39,22 +37,21 @@
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>
 
-<MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-    <MudCardHeader>
-        <CardHeaderContent>
-            <MudText Typo="Typo.subtitle2">@LanguageLocalizer.Translate("OptionsDialog", "RSS Smart Episode Filter")</MudText>
-        </CardHeaderContent>
-    </MudCardHeader>
+<SettingsSearchSection Title="@LanguageLocalizer.Translate("OptionsDialog", "RSS Smart Episode Filter")" Class="ml-4 mr-4 mb-4">
     <MudCardContent Class="pt-0">
         <MudGrid>
             <MudItem xs="12">
-                <FieldSwitch Label="@LanguageLocalizer.Translate("OptionsDialog", "Download REPACK/PROPER episodes")" Value="RssDownloadRepackProperEpisodes" ValueChanged="RssDownloadRepackProperEpisodesChanged" data-test-id="@TestIdHelper.For("RssDownloadRepackProperEpisodes")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Download REPACK/PROPER episodes")" Context="searchLabel">
+                    <FieldSwitch Label="@searchLabel" Value="RssDownloadRepackProperEpisodes" ValueChanged="RssDownloadRepackProperEpisodesChanged" data-test-id="@TestIdHelper.For("RssDownloadRepackProperEpisodes")" />
+                </SettingsSearchField>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField T="string" Label="@LanguageLocalizer.Translate("OptionsDialog", "Filters:")" Value="RssSmartEpisodeFilters" ValueChanged="RssSmartEpisodeFiltersChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" Style="font-family: monospace;" data-test-id="@TestIdHelper.For("RssSmartEpisodeFilters")" />
+                <SettingsSearchField Label="@LanguageLocalizer.Translate("OptionsDialog", "Filters:")" Context="searchLabel">
+                    <MudTextField T="string" Label="@searchLabel" Value="RssSmartEpisodeFilters" ValueChanged="RssSmartEpisodeFiltersChanged" Lines="5" Variant="Variant.Outlined" ShrinkLabel="true" Immediate="true" DebounceInterval="300" Style="font-family: monospace;" data-test-id="@TestIdHelper.For("RssSmartEpisodeFilters")" />
+                </SettingsSearchField>
             </MudItem>
         </MudGrid>
     </MudCardContent>
-</MudCard>
+</SettingsSearchSection>

@@ -1,12 +1,7 @@
 @namespace Lantean.QBTMud.Components.AppSettingsTabs
-@if (IsActive)
+@if (IsActive || IncludeSearchFields)
 {
-    <MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-        <MudCardHeader>
-            <CardHeaderContent>
-                <MudText Typo="Typo.subtitle2">@TranslateSettings("Storage")</MudText>
-            </CardHeaderContent>
-        </MudCardHeader>
+    <SettingsSearchSection Title="@TranslateSettings("Storage")" Class="ml-4 mr-4 mb-4 mt-4">
         <MudCardContent Class="pt-0">
             <MudGrid Spacing="2">
                 <MudItem xs="12" sm="4">
@@ -27,45 +22,44 @@
                     </MudChip>
                 </MudItem>
                 <MudItem xs="12">
-                    <MudSelect T="StorageType"
-                               Label="@TranslateSettings("Master storage type")"
-                               Value="@StorageRoutingSettings.MasterStorageType"
-                               ValueChanged="OnMasterStorageTypeChanged"
-                               Variant="Variant.Outlined"
-                               ShrinkLabel="true"
-                               HelperText="@TranslateSettings("Choose where qbtmud stores settings data. You can set a master storage type, override by group, and then override specific items.")"
-                               data-test-id="@TestIdHelper.For("AppSettingsStorageMasterStorageType")">
-                        <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
-                        <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
-                    </MudSelect>
+                    <SettingsSearchField Label="@TranslateSettings("Master storage type")" Context="searchLabel">
+                        <MudSelect T="StorageType"
+                                   Label="@searchLabel"
+                                   Value="@StorageRoutingSettings.MasterStorageType"
+                                   ValueChanged="OnMasterStorageTypeChanged"
+                                   Variant="Variant.Outlined"
+                                   ShrinkLabel="true"
+                                   HelperText="@TranslateSettings("Choose where qbtmud stores settings data. You can set a master storage type, override by group, and then override specific items.")"
+                                   data-test-id="@TestIdHelper.For("AppSettingsStorageMasterStorageType")">
+                            <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
+                            <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
+                        </MudSelect>
+                    </SettingsSearchField>
                 </MudItem>
             </MudGrid>
         </MudCardContent>
-    </MudCard>
+    </SettingsSearchSection>
 
     @foreach (var group in StorageGroups)
     {
         var isGroupOverridesExpanded = IsGroupOverridesExpanded(group.Id);
-        <MudCard Elevation="1" Class="ml-4 mr-4 mb-4">
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.subtitle2">@TranslateSettings(group.DisplayNameSource)</MudText>
-                </CardHeaderContent>
-            </MudCardHeader>
+        <SettingsSearchSection Title="@TranslateSettings(group.DisplayNameSource)" Class="ml-4 mr-4 mb-4">
             <MudCardContent Class="pt-0">
                 <MudGrid Spacing="2" Class="mb-1">
                     <MudItem xs="12" md="7">
-                        <MudSelect T="StorageType"
-                                   Label="@TranslateSettings("%1 storage type", TranslateSettings(group.DisplayNameSource))"
-                                   Value="@GetGroupStorageTypeValue(group.Id)"
-                                   ValueChanged="@(value => OnGroupStorageTypeChanged(group.Id, value))"
-                                   Variant="Variant.Outlined"
-                                   ShrinkLabel="true"
-                                   HelperText="@TranslateSettings("Applies to all items in this group.")"
-                                   data-test-id="@TestIdHelper.For($"AppSettingsStorageGroupStorageType-{group.Id}")">
-                            <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
-                            <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
-                        </MudSelect>
+                        <SettingsSearchField Label="@TranslateSettings("%1 storage type", TranslateSettings(group.DisplayNameSource))" Context="searchLabel">
+                            <MudSelect T="StorageType"
+                                       Label="@searchLabel"
+                                       Value="@GetGroupStorageTypeValue(group.Id)"
+                                       ValueChanged="@(value => OnGroupStorageTypeChanged(group.Id, value))"
+                                       Variant="Variant.Outlined"
+                                       ShrinkLabel="true"
+                                       HelperText="@TranslateSettings("Applies to all items in this group.")"
+                                       data-test-id="@TestIdHelper.For($"AppSettingsStorageGroupStorageType-{group.Id}")">
+                                <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
+                                <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
+                            </MudSelect>
+                        </SettingsSearchField>
                     </MudItem>
                     <MudItem xs="12" md="5" Class="d-flex justify-end align-center">
                         <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="1" AlignItems="AlignItems.Center">
@@ -91,6 +85,7 @@
                     <MudExpansionPanels MultiExpansion="true" Outlined="true" Elevation="0">
                         <MudExpansionPanel Expanded="@isGroupOverridesExpanded"
                                            ExpandedChanged="@(value => SetGroupOverridesExpanded(group.Id, value))"
+                                           KeepContentAlive="@IncludeSearchFields"
                                            Class="app-settings-storage-overrides-panel"
                                            HeaderClass="app-settings-storage-overrides-panel__header"
                                            data-test-id="@TestIdHelper.For($"AppSettingsStorageGroupOverridesPanel-{group.Id}")">
@@ -101,22 +96,24 @@
                             </MudStack>
                         </TitleContent>
                         <ChildContent>
-                            @if (isGroupOverridesExpanded)
+                            @if (isGroupOverridesExpanded || IncludeSearchFields)
                             {
                                 <MudGrid Spacing="2" Class="pt-2">
                                     @foreach (var item in group.Items)
                                     {
                                         <MudItem xs="12">
-                                            <MudSelect T="StorageType"
-                                                       Label="@TranslateSettings(item.DisplayNameSource)"
-                                                       Value="@GetItemStorageTypeValue(item)"
-                                                       ValueChanged="@(value => OnItemStorageTypeChanged(item, value))"
-                                                       Variant="Variant.Outlined"
-                                                       ShrinkLabel="true"
-                                                       data-test-id="@TestIdHelper.For($"AppSettingsStorageItemStorageType-{item.Id}")">
-                                                <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
-                                                <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
-                                            </MudSelect>
+                                            <SettingsSearchField Label="@TranslateSettings(item.DisplayNameSource)" Expand="@(() => SetGroupOverridesExpanded(group.Id, true))" Context="searchLabel">
+                                                <MudSelect T="StorageType"
+                                                           Label="@searchLabel"
+                                                           Value="@GetItemStorageTypeValue(item)"
+                                                           ValueChanged="@(value => OnItemStorageTypeChanged(item, value))"
+                                                           Variant="Variant.Outlined"
+                                                           ShrinkLabel="true"
+                                                           data-test-id="@TestIdHelper.For($"AppSettingsStorageItemStorageType-{item.Id}")">
+                                                    <MudSelectItem Value="@StorageType.LocalStorage">@GetStorageTypeOptionText(StorageType.LocalStorage)</MudSelectItem>
+                                                    <MudSelectItem Value="@StorageType.ClientData" Disabled="@(!SupportsClientData)">@GetStorageTypeOptionText(StorageType.ClientData)</MudSelectItem>
+                                                </MudSelect>
+                                            </SettingsSearchField>
                                         </MudItem>
                                     }
                                 </MudGrid>
@@ -126,9 +123,13 @@
                     </MudExpansionPanels>
                 </div>
             </MudCardContent>
-        </MudCard>
+        </SettingsSearchSection>
     }
 
+}
+
+@if (IsActive)
+{
     <MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
         <MudCardHeader>
             <CardHeaderContent>

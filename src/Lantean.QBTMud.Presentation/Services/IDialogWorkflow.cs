@@ -1,5 +1,6 @@
 using Lantean.QBTMud.Core.Filter;
 using Lantean.QBTMud.Core.Models;
+using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using QBittorrent.ApiClient.Models;
 using MudCategory = Lantean.QBTMud.Core.Models.Category;
@@ -20,7 +21,16 @@ namespace Lantean.QBTMud.Services
         /// <summary>
         /// Shows the dialog for uploading local torrent files.
         /// </summary>
-        Task InvokeAddTorrentFileDialog();
+        /// <param name="initialFiles">Files to preselect in the dialog.</param>
+        /// <returns>A task that completes when the dialog and any resulting upload finish.</returns>
+        Task InvokeAddTorrentFileDialog(IReadOnlyList<IBrowserFile>? initialFiles = null);
+
+        /// <summary>
+        /// Uploads torrent files with qBittorrent's default settings.
+        /// </summary>
+        /// <param name="files">The files to upload.</param>
+        /// <returns>A task that completes after the upload and its feedback.</returns>
+        Task AddTorrentFilesWithDefaults(IReadOnlyList<IBrowserFile> files);
 
         /// <summary>
         /// Shows the dialog for adding torrents from URLs.

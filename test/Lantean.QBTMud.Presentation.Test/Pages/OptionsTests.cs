@@ -1,14 +1,18 @@
 using AwesomeAssertions;
 using Bunit;
+using Lantean.QBTMud.Application.Services;
+using Lantean.QBTMud.Components.Dialogs;
 using Lantean.QBTMud.Core.Models;
 using Lantean.QBTMud.Pages;
 using Lantean.QBTMud.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moq;
 using MudBlazor;
+using MudBlazor.Extensions;
 using QBittorrent.ApiClient;
 using QBittorrent.ApiClient.Models;
 
@@ -46,6 +50,38 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
                 .ReturnsSuccessAsync("2.14.1");
 
             TestContext.Render<MudPopoverProvider>();
+        }
+
+        [Fact]
+        public void GIVEN_OptionsPageOpened_WHEN_TheInitialRenderCompletes_THEN_PreparesInactiveFieldsBeforeSearch()
+        {
+            var target = RenderPage();
+
+            target.WaitForAssertion(() => FindComponentByTestId<MudNumericField<int>>(target, "ListenPort").Should().NotBeNull());
+            target.FindComponent<MudTabs>().Instance.GetState(x => x.ActivePanelIndex).Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GIVEN_OptionsOnTheFirstTab_WHEN_SelectingAnAdvancedSettingFromSearch_THEN_ActivatesAdvancedAndRequestsFocus()
+        {
+            var version = Uri.EscapeDataString(TestContext.Services.GetRequiredService<IAppBuildInfoService>().GetCurrentBuildInfo().Version);
+            var module = TestContext.JSInterop.SetupModule($"./_content/Lantean.QBTMud.Presentation/settings-search.module.js?v={version}");
+            module.SetupVoid("initializeSearchNavigation", _ => true).SetVoidResult();
+            module.SetupVoid("revealSearchOption", _ => true).SetVoidResult();
+            var focus = module.Setup<bool>("focusSetting", _ => true).SetResult(true);
+            var provider = TestContext.Render<MudDialogProvider>();
+            var target = RenderPage();
+            var searchButton = FindComponentByTestId<MudIconButton>(target, "SettingsSearchButton");
+
+            var open = searchButton.InvokeAsync(() => searchButton.Instance.OnClick.InvokeAsync());
+            var dialog = provider.WaitForComponent<SettingsSearchDialog>();
+            var input = FindComponentByTestId<MudTextField<string>>(dialog, "SettingsSearchInput");
+            await input.InvokeAsync(() => input.Instance.ValueChanged.InvokeAsync("network interface"));
+            await input.InvokeAsync(() => input.Instance.OnKeyDown.InvokeAsync(new KeyboardEventArgs { Key = "Enter" }));
+            await open.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+
+            target.FindComponent<MudTabs>().Instance.GetState(x => x.ActivePanelIndex).Should().Be(7);
+            focus.Invocations.Should().ContainSingle();
         }
 
         [Fact]
@@ -561,17 +597,17 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
         }
 
         [Fact]
-        public void GIVEN_NoPendingChanges_WHEN_NavigateAttempted_THEN_NavigatesWithoutPrompt()
+        public async Task GIVEN_NoPendingChanges_WHEN_NavigateAttempted_THEN_NavigatesWithoutPrompt()
         {
             _dialogWorkflow.ClearInvocations();
             var navigationManager = TestContext.Services.GetRequiredService<NavigationManager>();
             navigationManager.NavigateTo("http://localhost/settings");
 
-            RenderPage();
+            var target = RenderPage();
 
-            navigationManager.NavigateTo("http://localhost/other");
+            await target.InvokeAsync(() => navigationManager.NavigateTo("http://localhost/other"));
 
-            navigationManager.Uri.Should().Be("http://localhost/other");
+            target.WaitForAssertion(() => navigationManager.Uri.Should().Be("http://localhost/other"));
             Mock.Get(_dialogWorkflow).Verify(
                 workflow => workflow.ShowConfirmDialog(It.IsAny<string>(), It.IsAny<string>()),
                 Times.Never);

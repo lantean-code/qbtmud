@@ -217,6 +217,35 @@ namespace Lantean.QBTMud.Presentation.Test.Services
             VerifySnackbar("Added torrent(s) and failed to add torrent(s).", Severity.Warning);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task GIVEN_DroppedTorrentFile_WHEN_QuickAdded_THEN_UploadsWithServerDefaultsAndReportsResult(bool accepted)
+        {
+            var stream = new TrackingStream();
+            var file = new Mock<IBrowserFile>(MockBehavior.Strict);
+            file.Setup(f => f.Name).Returns("Name.torrent");
+            file.Setup(f => f.OpenReadStream(4194304, It.IsAny<CancellationToken>())).Returns(stream);
+            Mock.Get(_apiClient)
+                .Setup(client => client.AddTorrentAsync(It.IsAny<AddTorrentParams>()))
+                .ReturnsSuccessAsync(accepted ? new AddTorrentResult(1, 0) : new AddTorrentResult(0, 1));
+
+            await _target.AddTorrentFilesWithDefaults([file.Object]);
+
+            Mock.Get(_apiClient).Verify(client => client.AddTorrentAsync(It.Is<AddTorrentParams>(parameters =>
+                parameters.Torrents!.Count == 1
+                && parameters.Torrents["Name.torrent"] == stream
+                && parameters.SavePath == null
+                && parameters.Stopped == null
+                && parameters.AutoTorrentManagement == null
+                && parameters.AddToTopOfQueue == null
+                && parameters.ContentLayout == null
+                && parameters.StopCondition == null)), Times.Once);
+            Mock.Get(_dialogService).VerifyNoOtherCalls();
+            stream.DisposeAsyncCalled.Should().BeTrue();
+            VerifySnackbar(accepted ? "Added torrent(s)." : "Failed to add torrent(s).", accepted ? Severity.Success : Severity.Error);
+        }
+
         [Fact]
         public async Task GIVEN_FileOpenFails_WHEN_InvokeAddTorrentFileDialog_THEN_ShouldDisposeOpenedStreamsAndShowError()
         {

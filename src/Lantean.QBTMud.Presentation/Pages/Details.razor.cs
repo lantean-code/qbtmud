@@ -70,27 +70,25 @@ namespace Lantean.QBTMud.Pages
 
         protected string Name => GetName();
 
-        protected string? DisplayedHash => _displayedHashes[ActiveTab] ?? Hash;
+        protected string? DisplayedHash => HasTorrent ? _displayedHashes[ActiveTab] ?? Hash : null;
 
         protected double? TorrentProgress => MainData?.Torrents.GetValueOrDefault(Hash ?? string.Empty)?.Progress;
 
-        protected bool ShowTabs { get; set; } = true;
+        protected bool HasTorrent { get; private set; }
 
         protected override void OnParametersSet()
         {
             base.OnParametersSet();
 
-            if (!IsTorrentAvailable())
+            HasTorrent = IsTorrentAvailable();
+            if (!HasTorrent)
             {
-                ShowTabs = false;
+                Array.Clear(_displayedHashes);
                 if (!Embedded)
                 {
                     NavigationManager.NavigateToHome(forceLoad: true);
                 }
-                return;
             }
-
-            ShowTabs = true;
         }
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -141,7 +139,10 @@ namespace Lantean.QBTMud.Pages
 
         private void OpenFullPage()
         {
-            NavigationManager.NavigateTo($"./details/{DisplayedHash}");
+            if (DisplayedHash is { } hash)
+            {
+                NavigationManager.NavigateTo($"./details/{hash}");
+            }
         }
 
         protected virtual async ValueTask DisposeAsync(bool disposing)

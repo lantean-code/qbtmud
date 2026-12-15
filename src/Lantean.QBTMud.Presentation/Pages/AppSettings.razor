@@ -4,7 +4,7 @@
 
 <NavigationLock ConfirmExternalNavigation="@HasPendingChanges" OnBeforeInternalNavigation="ValidateExit" />
 
-<ContentPanel>
+<ContentPanel ToolbarScroll="true">
     <ToolbarContent>
         <MudToolBar Gutters="false" Dense="true">
             @if (!DrawerOpen)
@@ -17,6 +17,7 @@
             }
             <ToolbarTitle Class="px-5">@TranslateSettings("App Settings")</ToolbarTitle>
             <MudDivider Vertical="true" />
+            <SettingsSearchButton Disabled="@IsLoading" Catalog="@_settingsSearch" PrepareSearch="PrepareSettingsSearch" ActivateTab="OnActiveTabChanged" />
             <MudIconButton Icon="@Icons.Material.Outlined.Save"
                            OnClick="Save"
                            Disabled="@(!HasPendingChanges)"
@@ -43,65 +44,69 @@
         }
         else
         {
-            <MudTabs Elevation="2"
-                     ApplyEffectsToContainer="true"
-                     ActivePanelIndex="@ActiveTab"
-                     ActivePanelIndexChanged="OnActiveTabChanged"
-                     Border="true"
-                     KeepPanelsAlive="true">
-                <MudTabPanel Text="@TranslateSettings("General")"
-                             data-test-id="@TestIdHelper.For("AppSettingsGeneralTab")">
-                    <div class="options-tab-contents">
-                        <GeneralAppSettingsTab Settings="@Settings"
-                                               SettingsChanged="OnSettingsChanged" />
-                    </div>
-                </MudTabPanel>
+            <CascadingValue Value="_settingsSearch" IsFixed="true">
+                <MudTabs Elevation="2"
+                         ApplyEffectsToContainer="true"
+                         ActivePanelIndex="@ActiveTab"
+                         ActivePanelIndexChanged="OnActiveTabChanged"
+                         Border="true"
+                         KeepPanelsAlive="true">
+                    <SettingsSearchTab Index="0" Name="@TranslateSettings("General")"
+                                       data-test-id="@TestIdHelper.For("AppSettingsGeneralTab")">
+                        <div class="options-tab-contents">
+                            <GeneralAppSettingsTab Settings="@Settings"
+                                                   SettingsChanged="OnSettingsChanged" />
+                        </div>
+                    </SettingsSearchTab>
 
-                <MudTabPanel Text="@TranslateSettings("Visual")"
-                             data-test-id="@TestIdHelper.For("AppSettingsVisualTab")">
-                    <div class="options-tab-contents">
-                        <VisualAppSettingsTab Settings="@Settings"
-                                              SettingsChanged="OnSettingsChanged" />
-                    </div>
-                </MudTabPanel>
+                    <SettingsSearchTab Index="1" Name="@TranslateSettings("Visual")"
+                                       data-test-id="@TestIdHelper.For("AppSettingsVisualTab")">
+                        <div class="options-tab-contents">
+                            <VisualAppSettingsTab Settings="@Settings"
+                                                  SettingsChanged="OnSettingsChanged" />
+                        </div>
+                    </SettingsSearchTab>
 
-                <MudTabPanel Text="@TranslateUpdates("Updates")">
-                    <div class="options-tab-contents">
-                        <UpdatesAppSettingsTab Settings="@Settings"
-                                               SettingsChanged="OnSettingsChanged"
+                    <SettingsSearchTab Index="2" Name="@TranslateUpdates("Updates")">
+                        <div class="options-tab-contents">
+                            <UpdatesAppSettingsTab Settings="@Settings"
+                                                   SettingsChanged="OnSettingsChanged"
+                                                   ReloadToken="@ReloadToken" />
+                        </div>
+                    </SettingsSearchTab>
+
+                    <SettingsSearchTab Index="3" Name="@TranslateNotifications("Notifications")">
+                        <div class="options-tab-contents">
+                            <NotificationsAppSettingsTab Settings="@Settings"
+                                                         SettingsChanged="OnSettingsChanged"
+                                                         NotificationsEnabledCorrected="OnNotificationsEnabledCorrected"
+                                                         ReloadToken="@ReloadToken" />
+                        </div>
+                    </SettingsSearchTab>
+
+                    <SettingsSearchTab Index="4" Name="@TranslateSettings("Storage")">
+                        <div class="options-tab-contents">
+                            <StorageAppSettingsTab StorageRoutingSettings="@StorageRoutingSettings"
+                                                   IsActive="@IsStorageTabActive"
+                                                   IncludeSearchFields="@_includeSearchFields"
+                                                   ReloadToken="@ReloadToken"
+                                                   HasPendingChanges="@HasPendingChanges"
+                                                   StorageRoutingChanged="OnStorageRoutingChanged"
+                                                   ReloadFromServerRequested="ReloadFromServer"
+                                                   BusyChanged="OnStorageBusyChanged" />
+                        </div>
+                    </SettingsSearchTab>
+
+                    <SettingsSearchTab Index="5" Name="@TranslatePwa("PWA")"
+                                       data-test-id="@TestIdHelper.For("AppSettingsPwaTab")">
+                        <div class="options-tab-contents">
+                            <PwaAppSettingsTab IsActive="@IsPwaTabActive"
+                                               IncludeSearchFields="@_includeSearchFields"
                                                ReloadToken="@ReloadToken" />
-                    </div>
-                </MudTabPanel>
-
-                <MudTabPanel Text="@TranslateNotifications("Notifications")">
-                    <div class="options-tab-contents">
-                        <NotificationsAppSettingsTab Settings="@Settings"
-                                                     SettingsChanged="OnSettingsChanged"
-                                                     NotificationsEnabledCorrected="OnNotificationsEnabledCorrected"
-                                                     ReloadToken="@ReloadToken" />
-                    </div>
-                </MudTabPanel>
-
-                <MudTabPanel Text="@TranslateSettings("Storage")">
-                    <div class="options-tab-contents">
-                        <StorageAppSettingsTab StorageRoutingSettings="@StorageRoutingSettings"
-                                               IsActive="@IsStorageTabActive"
-                                               ReloadToken="@ReloadToken"
-                                               HasPendingChanges="@HasPendingChanges"
-                                               StorageRoutingChanged="OnStorageRoutingChanged"
-                                               ReloadFromServerRequested="ReloadFromServer"
-                                               BusyChanged="OnStorageBusyChanged" />
-                    </div>
-                </MudTabPanel>
-
-                <MudTabPanel Text="@TranslatePwa("PWA")"
-                             data-test-id="@TestIdHelper.For("AppSettingsPwaTab")">
-                    <div class="options-tab-contents">
-                        <PwaAppSettingsTab IsActive="@IsPwaTabActive"
-                                           ReloadToken="@ReloadToken" />
-                    </div>
-                </MudTabPanel>
-            </MudTabs>
+                        </div>
+                    </SettingsSearchTab>
+                </MudTabs>
+            </CascadingValue>
         }
     </ChildContent>
 </ContentPanel>

@@ -15,7 +15,6 @@ namespace Lantean.QBTMud.Components.UI
         private IJSObjectReference? _module;
         private DotNetObjectReference<TorrentSplitPanel>? _reference;
         private bool _available;
-        private bool _hidden;
         private bool _disposed;
         private bool _initializing;
         private int _ratio = 40;
@@ -45,7 +44,7 @@ namespace Lantean.QBTMud.Components.UI
         [Parameter]
         public RenderFragment? ChildContent { get; set; }
 
-        public bool IsOpen => Enabled && _available && !_hidden && Hash is not null;
+        public bool IsOpen => Enabled && _available;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
@@ -120,16 +119,6 @@ namespace Lantean.QBTMud.Components.UI
                 await _module.InvokeVoidAsync("setRatio", _element, _ratio);
             }
             await InvokeAsync(StateHasChanged);
-        }
-
-        /// <summary>
-        /// Hides or restores the details panel without changing the selection.
-        /// </summary>
-        /// <returns>A task representing the render update.</returns>
-        public Task ToggleDetails()
-        {
-            _hidden = !_hidden;
-            return InvokeAsync(StateHasChanged);
         }
 
         /// <inheritdoc />

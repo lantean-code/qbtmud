@@ -1,0 +1,9 @@
+.torrent-file-drop:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mud-zindex-dialog);
+    display: grid;
+    place-items: center;
+    background-color: var(--mud-palette-overlay-dark);
+    pointer-events: none;
+}

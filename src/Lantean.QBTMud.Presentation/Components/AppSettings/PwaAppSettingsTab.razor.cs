@@ -14,6 +14,10 @@ namespace Lantean.QBTMud.Components.AppSettingsTabs
         [Parameter]
         public bool IsActive { get; set; }
 
+        /// <summary>Gets or sets whether to render searchable fields while the tab is inactive.</summary>
+        [Parameter]
+        public bool IncludeSearchFields { get; set; }
+
         [Parameter]
         public int ReloadToken { get; set; }
 

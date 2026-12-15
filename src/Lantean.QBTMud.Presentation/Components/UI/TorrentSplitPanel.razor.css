@@ -59,18 +59,9 @@
     overflow: hidden;
 }
 
-.torrent-split ::deep .torrent-split-toggle {
-    display: none;
-}
-
-.torrent-split[data-available="true"] ::deep .torrent-split-toggle {
-    display: inline-flex;
-}
-
 @media (max-width: 1023px), (max-height: 767px) {
     .torrent-split__divider,
-    .torrent-split__details,
-    .torrent-split[data-available="true"] ::deep .torrent-split-toggle {
+    .torrent-split__details {
         display: none;
     }
 }

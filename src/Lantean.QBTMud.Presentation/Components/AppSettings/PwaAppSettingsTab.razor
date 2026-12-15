@@ -1,42 +1,43 @@
 @namespace Lantean.QBTMud.Components.AppSettingsTabs
-@if (IsActive)
+@if (IsActive || IncludeSearchFields)
 {
-    <MudCard Elevation="1" Class="ml-4 mr-4 mb-4 mt-4">
-        <MudCardHeader>
-            <CardHeaderContent>
-                <MudText Typo="Typo.subtitle2">@TranslatePwa("Installable app")</MudText>
-            </CardHeaderContent>
-        </MudCardHeader>
+    <SettingsSearchSection Title="@TranslatePwa("Installable app")" Class="ml-4 mr-4 mb-4 mt-4">
         <MudCardContent Class="pt-0">
             <MudGrid Spacing="2">
                 <MudItem xs="12">
-                    <MudTextField T="string"
-                                  Label="@TranslatePwa("Status")"
-                                  Value="@GetPwaStatusText()"
-                                  Variant="Variant.Outlined"
-                                  ShrinkLabel="true"
-                                  ReadOnly="true"
-                                  data-test-id="@TestIdHelper.For("AppSettingsPwaStatus")" />
+                    <SettingsSearchField Label="@TranslatePwa("Status")" Context="searchLabel">
+                        <MudTextField T="string"
+                                      Label="@searchLabel"
+                                      Value="@GetPwaStatusText()"
+                                      Variant="Variant.Outlined"
+                                      ShrinkLabel="true"
+                                      ReadOnly="true"
+                                      data-test-id="@TestIdHelper.For("AppSettingsPwaStatus")" />
+                    </SettingsSearchField>
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudTextField T="string"
-                                  Label="@TranslatePwa("Install prompt")"
-                                  Value="@GetPwaPromptStatusText()"
-                                  Variant="Variant.Outlined"
-                                  ShrinkLabel="true"
-                                  ReadOnly="true"
-                                  data-test-id="@TestIdHelper.For("AppSettingsPwaInstallPromptStatus")" />
+                    <SettingsSearchField Label="@TranslatePwa("Install prompt")" Context="searchLabel">
+                        <MudTextField T="string"
+                                      Label="@searchLabel"
+                                      Value="@GetPwaPromptStatusText()"
+                                      Variant="Variant.Outlined"
+                                      ShrinkLabel="true"
+                                      ReadOnly="true"
+                                      data-test-id="@TestIdHelper.For("AppSettingsPwaInstallPromptStatus")" />
+                    </SettingsSearchField>
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudTextField T="string"
-                                  Label="@TranslatePwa("Platform")"
-                                  Value="@GetPwaPlatformText()"
-                                  Variant="Variant.Outlined"
-                                  ShrinkLabel="true"
-                                  ReadOnly="true"
-                                  data-test-id="@TestIdHelper.For("AppSettingsPwaPlatform")" />
+                    <SettingsSearchField Label="@TranslatePwa("Platform")" Context="searchLabel">
+                        <MudTextField T="string"
+                                      Label="@searchLabel"
+                                      Value="@GetPwaPlatformText()"
+                                      Variant="Variant.Outlined"
+                                      ShrinkLabel="true"
+                                      ReadOnly="true"
+                                      data-test-id="@TestIdHelper.For("AppSettingsPwaPlatform")" />
+                    </SettingsSearchField>
                 </MudItem>
 
                 @if (HasLoadedPwaStatus && PwaState.IsIos && !PwaState.IsInstalled && !CanRequestPwaInstall)
@@ -77,5 +78,5 @@
                 </MudItem>
             </MudGrid>
         </MudCardContent>
-    </MudCard>
+    </SettingsSearchSection>
 }

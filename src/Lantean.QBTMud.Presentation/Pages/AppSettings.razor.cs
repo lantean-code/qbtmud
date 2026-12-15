@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Lantean.QBTMud.Application.Services;
 using Lantean.QBTMud.Application.Services.Localization;
+using Lantean.QBTMud.Components.UI;
 using Lantean.QBTMud.Core;
 using Lantean.QBTMud.Core.Models;
 using Lantean.QBTMud.Services;
@@ -17,6 +18,8 @@ namespace Lantean.QBTMud.Pages
     {
         private const int _storageTabIndex = 4;
         private const int _pwaTabIndex = 5;
+        private readonly SettingsSearchCatalog _settingsSearch = new();
+        private bool _includeSearchFields;
 
         [Inject]
         protected NavigationManager NavigationManager { get; set; } = default!;
@@ -88,6 +91,24 @@ namespace Lantean.QBTMud.Pages
             _savedStorageRoutingSettings = StorageRoutingSettings.Clone();
 
             IsLoading = false;
+        }
+
+        protected override void OnAfterRender(bool firstRender)
+        {
+            _settingsSearch.CompleteRender();
+        }
+
+        private Task PrepareSettingsSearch()
+        {
+            if (_includeSearchFields)
+            {
+                return Task.CompletedTask;
+            }
+
+            _includeSearchFields = true;
+            var render = _settingsSearch.WaitForRender();
+            StateHasChanged();
+            return render;
         }
 
         protected Task OnActiveTabChanged(int activeTab)

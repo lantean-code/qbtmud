@@ -6,7 +6,7 @@
     <DialogContent>
         <MudGrid>
             <MudItem xs="12">
-                <MudFileUpload T="IReadOnlyList<IBrowserFile>" @ref="FileUpload" Files="@Files" FilesChanged="UploadFiles" Accept=".torrent" MaximumFileCount="50" data-test-id="@TestIdHelper.For("AddTorrentFileUpload")">
+                <MudFileUpload T="IReadOnlyList<IBrowserFile>" @ref="FileUpload" Files="@Files" FilesChanged="UploadFiles" Accept=".torrent" MaximumFileCount="MaximumFileCount" data-test-id="@TestIdHelper.For("AddTorrentFileUpload")">
                     <SelectedTemplate Context="selectedFiles">
                         @if (selectedFiles is not null && selectedFiles.Count > 0)
                         {

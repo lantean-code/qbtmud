@@ -106,7 +106,7 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
         }
 
         [Fact]
-        public void GIVEN_EmbeddedUnavailableTorrent_WHEN_Rendered_THEN_HidesTabsWithoutNavigatingAway()
+        public async Task GIVEN_EmbeddedUnavailableTorrent_WHEN_Rendered_THEN_ShowsEmptyTabsWithoutNavigatingAway()
         {
             var originalUri = _navigationManager.Uri;
             var target = TestContext.Render<Details>(parameters => parameters
@@ -115,7 +115,11 @@ namespace Lantean.QBTMud.Presentation.Test.Pages
                 .AddCascadingValue(CreateMainData(_hashValue))
                 .AddCascadingValue(CreatePreferences()));
 
-            target.FindComponents<MudTabs>().Should().BeEmpty();
+            target.FindComponents<MudTabPanel>().Should().HaveCount(5);
+            target.FindComponents<GeneralTab>().Should().BeEmpty();
+            var open = FindComponentByTestId<MudIconButton>(target, "TorrentDetailsOpenFullPage");
+            open.Instance.Disabled.Should().BeTrue();
+            await target.InvokeAsync(() => open.Instance.OnClick.InvokeAsync());
             _navigationManager.Uri.Should().Be(originalUri);
         }
 

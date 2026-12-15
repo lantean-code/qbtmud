@@ -65,6 +65,7 @@ namespace Lantean.QBTMud.Application.Services
             return new AppSettings
             {
                 SpeedHistoryEnabled = settings.SpeedHistoryEnabled,
+                QuickAddDroppedTorrents = settings.QuickAddDroppedTorrents,
                 UpdateChecksEnabled = settings.UpdateChecksEnabled,
                 NotificationsEnabled = settings.NotificationsEnabled,
                 ThemeModePreference = NormalizeThemeModePreference(settings.ThemeModePreference),

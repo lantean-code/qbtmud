@@ -75,6 +75,27 @@ namespace Lantean.QBTMud.Presentation.Test.Components.Dialogs
         }
 
         [Fact]
+        public async Task GIVEN_InitialFiles_WHEN_RemovingAndSubmitting_THEN_ResultContainsRemainingFile()
+        {
+            UseApiClientMock();
+            var firstFile = CreateBrowserFile("First.torrent");
+            var secondFile = CreateBrowserFile("Second.torrent");
+            var dialog = await _target.RenderDialogAsync([firstFile, secondFile]);
+
+            dialog.Component.FindComponents<MudListItem<string>>().Should().HaveCount(2);
+            var removeButton = FindComponentByTestId<MudIconButton>(dialog.Component, "RemoveTorrentFile-First.torrent");
+            await removeButton.Find("button").ClickAsync(new MouseEventArgs());
+
+            var submitButton = FindComponentByTestId<MudButton>(dialog.Component, "AddTorrentFileSubmit");
+            await submitButton.Find("button").ClickAsync(new MouseEventArgs());
+
+            var result = await dialog.Reference.Result;
+            result!.Canceled.Should().BeFalse();
+            var options = (AddTorrentFileOptions)result.Data!;
+            options.Files.Should().ContainSingle().Which.Should().Be(secondFile);
+        }
+
+        [Fact]
         public async Task GIVEN_DialogRendered_WHEN_FileUploadConfigured_THEN_ShouldUseCustomSelectedFileTemplate()
         {
             UseApiClientMock();
@@ -252,11 +273,12 @@ namespace Lantean.QBTMud.Presentation.Test.Components.Dialogs
             _getPreferences = getPreferences;
         }
 
-        public async Task<AddTorrentFileDialogRenderContext> RenderDialogAsync()
+        public async Task<AddTorrentFileDialogRenderContext> RenderDialogAsync(IReadOnlyList<IBrowserFile>? initialFiles = null)
         {
             var provider = _testContext.Render<MudDialogProvider>();
             var dialogService = _testContext.Services.GetRequiredService<IDialogService>();
             var parameters = new DialogParameters();
+            parameters.Add(nameof(AddTorrentFileDialog.InitialFiles), initialFiles);
             var preferences = _getPreferences();
             if (preferences is not null)
             {

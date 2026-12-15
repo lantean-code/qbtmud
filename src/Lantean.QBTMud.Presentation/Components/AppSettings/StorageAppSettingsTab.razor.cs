@@ -22,6 +22,12 @@ namespace Lantean.QBTMud.Components.AppSettingsTabs
         [Parameter]
         public bool IsActive { get; set; }
 
+        /// <summary>
+        /// Gets or sets whether storage selectors are rendered for settings search.
+        /// </summary>
+        [Parameter]
+        public bool IncludeSearchFields { get; set; }
+
         [Parameter]
         public int ReloadToken { get; set; }
 

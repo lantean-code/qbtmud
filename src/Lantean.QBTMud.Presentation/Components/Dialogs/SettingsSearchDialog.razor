@@ -1,0 +1,55 @@
+<MudDialog DefaultFocus="DefaultFocus.None">
+    <DialogContent>
+        <MudTextField T="string"
+                      InputId="@InputId"
+                      Label="@LanguageLocalizer.Translate("OptionsDialog", "Search")"
+                      ValueChanged="Search"
+                      OnKeyDown="OnSearchKeyDown"
+                      Immediate="true"
+                      AutoFocus="true"
+                      Clearable="true"
+                      Variant="Variant.Outlined"
+                      Adornment="Adornment.Start"
+                      AdornmentIcon="@Icons.Material.Outlined.Search"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded="@(Results.Count > 0 ? "true" : "false")"
+                      aria-controls="@(Results.Count > 0 ? ResultsId : null)"
+                      aria-activedescendant="@ActiveResultId"
+                      data-test-id="@TestIdHelper.For("SettingsSearchInput")" />
+
+        @if (Results.Count == 0)
+        {
+            <MudText Class="mt-3" Typo="Typo.body2" role="status">@LanguageLocalizer.Translate("AppSettingsSearch", "No matching settings.")</MudText>
+        }
+
+        <MudPaper Elevation="0" MaxHeight="min(55vh, 26rem)" Class="overflow-y-auto mt-2"
+                  tabindex="-1" @onkeydown="OnListKeyDown" data-settings-search-results="true">
+            <MudList T="int?"
+                     id="@ResultsId"
+                     role="listbox"
+                     tabindex="-1"
+                     aria-label="@LanguageLocalizer.Translate("AppSettingsSearch", "Search settings")"
+                     Color="Color.Primary"
+                     SelectedValue="@SelectedResult"
+                     SelectionMode="SelectionMode.SingleSelection"
+                     Padding="false">
+                @for (var index = 0; index < Results.Count; index++)
+                {
+                    var resultIndex = index;
+                    var match = Results[resultIndex];
+                    <MudListItem @key="match.Id"
+                                 T="int?"
+                                 id="@GetResultId(match)"
+                                 role="option"
+                                 tabindex="@(resultIndex == Math.Max(_activeIndex, 0) ? "0" : "-1")"
+                                 Value="@match.Id"
+                                 Text="@match.Name"
+                                 SecondaryText="@FormatLocation(match)"
+                                 KeyboardEnabled="false"
+                                 OnClick="@(() => Select(match.Id))" />
+                }
+            </MudList>
+        </MudPaper>
+    </DialogContent>
+</MudDialog>

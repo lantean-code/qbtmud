@@ -826,10 +826,19 @@ let supportedEvents = new Map();
 let focusInstances = [];
 
 document.addEventListener('keydown', event => {
-    if (shouldIgnoreKeyPress(event)) {
-        return;
+    // MudBlazor clears its selection checkbox on keydown. Give the active shortcut first chance.
+    if (isTorrentSelectionDelete(event)) {
+        preventShortcutKeyDown(event);
     }
+}, true);
 
+document.addEventListener('keydown', event => {
+    if (!shouldIgnoreKeyPress(event)) {
+        preventShortcutKeyDown(event);
+    }
+});
+
+function preventShortcutKeyDown(event) {
     const key = getKeyWithoutRepeat(event);
     const references = supportedEvents.get(key);
     if (!references || references.size === 0) {
@@ -843,10 +852,10 @@ document.addEventListener('keydown', event => {
 
     event.preventDefault();
     event.stopPropagation();
-});
+}
 
 document.addEventListener('keyup', event => {
-    if (shouldIgnoreKeyPress(event)) {
+    if (!isTorrentSelectionDelete(event) && shouldIgnoreKeyPress(event)) {
         return;
     }
 
@@ -907,6 +916,12 @@ window.qbt.keyPressFocusInstance = dotNetObjectReference => {
 
 window.qbt.keyPressUnFocusInstance = dotNetObjectReference => {
     focusInstances = focusInstances.filter(instance => instance._id !== dotNetObjectReference._id);
+}
+
+function isTorrentSelectionDelete(event) {
+    const target = event.target;
+    return event.key === 'Delete' && target instanceof HTMLInputElement
+        && target.matches('.torrent-list .mud-table-cell-checkbox input[type="checkbox"]');
 }
 
 function shouldIgnoreKeyPress(event) {
