@@ -275,6 +275,40 @@ namespace Lantean.QBTMud.Test.JavaScript
             (await target.Page.EvaluateAsync<bool[]>("() => window.keydowns")).Should().Equal(false, true);
         }
 
+        [Theory]
+        [InlineData("td", true)]
+        [InlineData("th", true)]
+        [InlineData("td", false)]
+        public async Task GIVEN_FocusedCheckbox_WHEN_DeletePressed_THEN_ShouldOnlyOverrideTorrentSelectionCheckbox(string cellTag, bool torrentTable)
+        {
+            await using var target = await JavaScriptTestPage.CreateAsync("interop.js", _callbackInitialization);
+            await target.Page.EvaluateAsync("""
+                ({ cellTag, torrentTable }) => {
+                    const table = document.createElement("table");
+                    table.className = torrentTable ? "torrent-list" : "other-list";
+                    const cell = document.createElement(cellTag);
+                    table.insertRow().append(cell);
+                    cell.innerHTML = '<label class="mud-table-cell-checkbox"><input type="checkbox" checked>Selection</label>';
+                    document.body.append(table);
+                    const checkbox = cell.querySelector("input");
+                    checkbox.addEventListener("keydown", event => {
+                        if (event.key === "Delete") {
+                            checkbox.checked = false;
+                        }
+                    });
+                    qbt.registerKeypressEvent({ key: "Delete" }, window.background);
+                }
+                """, new { cellTag, torrentTable });
+            var targetCheckbox = target.Page.GetByRole(AriaRole.Checkbox, new() { Name = "Selection" });
+            await targetCheckbox.FocusAsync();
+
+            await target.Page.Keyboard.PressAsync("Delete");
+
+            (await targetCheckbox.IsCheckedAsync()).Should().Be(torrentTable);
+            (await target.Page.EvaluateAsync<string[]>("() => window.calls.map(call => call.key)"))
+                .Should().Equal(torrentTable ? ["Delete"] : Array.Empty<string>());
+        }
+
         [Fact]
         public async Task GIVEN_NoFocusedOwner_WHEN_RegisteredShortcutPressed_THEN_ShouldNotifyAllRegisteredOwners()
         {
