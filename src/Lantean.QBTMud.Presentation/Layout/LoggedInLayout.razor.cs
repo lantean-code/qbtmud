@@ -75,6 +75,9 @@ namespace Lantean.QBTMud.Layout
         [CascadingParameter(Name = "DrawerOpen")]
         public bool DrawerOpen { get; set; }
 
+        [CascadingParameter(Name = "DrawerOpenChanged")]
+        public EventCallback<bool> DrawerOpenChanged { get; set; }
+
         [CascadingParameter(Name = "TimerDrawerOpen")]
         public bool TimerDrawerOpen { get; set; }
 
@@ -567,6 +570,11 @@ namespace Lantean.QBTMud.Layout
             _startupUpdateCheckReady = loadResult.AppSettings is not null;
             _startupUpdateChecksEnabled = loadResult.AppSettings?.UpdateChecksEnabled ?? false;
             _startupDismissedReleaseTag = loadResult.AppSettings?.DismissedReleaseTag;
+
+            if (loadResult.RestoredDrawerOpen is { } drawerOpen)
+            {
+                await DrawerOpenChanged.InvokeAsync(drawerOpen);
+            }
 
             if (MainData is not null)
             {

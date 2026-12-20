@@ -29,6 +29,10 @@ namespace Lantean.QBTMud.Services
         private readonly IAppSettingsStateService _appSettingsStateService;
         private readonly ITorrentCompletionNotificationService _torrentCompletionNotificationService;
         private readonly NavigationManager _navigationManager;
+        private readonly IStorageRoutingService _storageRoutingService;
+        private readonly IThemeManagerService _themeManagerService;
+        private readonly ILanguageInitializationService _languageInitializationService;
+        private bool _clientDataRestorationPending;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ShellSessionWorkflow"/> class.
@@ -43,6 +47,9 @@ namespace Lantean.QBTMud.Services
         /// <param name="appSettingsStateService">The runtime app-settings state service.</param>
         /// <param name="torrentCompletionNotificationService">The torrent completion notification service.</param>
         /// <param name="navigationManager">The navigation manager.</param>
+        /// <param name="storageRoutingService">The settings storage routing service.</param>
+        /// <param name="themeManagerService">The theme manager.</param>
+        /// <param name="languageInitializationService">The language initialization service.</param>
         public ShellSessionWorkflow(
             IApiClient apiClient,
             ITorrentDataManager dataManager,
@@ -53,7 +60,10 @@ namespace Lantean.QBTMud.Services
             IAppSettingsService appSettingsService,
             IAppSettingsStateService appSettingsStateService,
             ITorrentCompletionNotificationService torrentCompletionNotificationService,
-            NavigationManager navigationManager)
+            NavigationManager navigationManager,
+            IStorageRoutingService storageRoutingService,
+            IThemeManagerService themeManagerService,
+            ILanguageInitializationService languageInitializationService)
         {
             _apiClient = apiClient;
             _dataManager = dataManager;
@@ -65,6 +75,9 @@ namespace Lantean.QBTMud.Services
             _appSettingsStateService = appSettingsStateService;
             _torrentCompletionNotificationService = torrentCompletionNotificationService;
             _navigationManager = navigationManager;
+            _storageRoutingService = storageRoutingService;
+            _themeManagerService = themeManagerService;
+            _languageInitializationService = languageInitializationService;
         }
 
         /// <inheritdoc />
@@ -169,7 +182,7 @@ namespace Lantean.QBTMud.Services
                 return HandleLoadFailure(initializationResult.Failure!);
             }
 
-            var appSettingsTask = _appSettingsService.RefreshSettingsAsync(cancellationToken);
+            var appSettingsTask = LoadStartupSettings(cancellationToken);
             var preferencesResultTask = _apiClient.GetApplicationPreferencesAsync(cancellationToken);
             var versionResultTask = _apiClient.GetApplicationVersionAsync(cancellationToken);
             var mainDataResultTask = _apiClient.GetMainDataAsync(requestId, cancellationToken);
@@ -213,7 +226,16 @@ namespace Lantean.QBTMud.Services
             data = mainDataResultTask.Result.Value;
             var appSettings = await appSettingsTask ?? await _appSettingsService.GetSettingsAsync(cancellationToken);
 
-            await SynchronizeLocalePreferenceAsync(preferences);
+            await SynchronizeLocalePreferenceAsync(preferences, _clientDataRestorationPending);
+
+            bool? restoredDrawerOpen = null;
+            if (_clientDataRestorationPending)
+            {
+                await _languageInitializationService.EnsureLanguageResourcesInitialized(cancellationToken);
+                await _themeManagerService.ReloadStoredThemes();
+                restoredDrawerOpen = await _settingsStorageService.GetItemAsync<bool?>(StorageKeys.DrawerOpen, cancellationToken);
+                _clientDataRestorationPending = false;
+            }
 
             var mainData = _dataManager.CreateMainData(data!);
             if (appSettings.SpeedHistoryEnabled)
@@ -232,7 +254,16 @@ namespace Lantean.QBTMud.Services
                 preferences,
                 version ?? string.Empty,
                 mainData,
-                data!.ResponseId);
+                data!.ResponseId)
+            {
+                RestoredDrawerOpen = restoredDrawerOpen
+            };
+        }
+
+        private async Task<AppSettings> LoadStartupSettings(CancellationToken cancellationToken)
+        {
+            _clientDataRestorationPending |= await _storageRoutingService.RestoreClientDataRouting(cancellationToken);
+            return await _appSettingsService.RefreshSettingsAsync(cancellationToken);
         }
 
         private ShellSessionLoadResult HandleLoadFailure(ApiFailure failure)
@@ -279,7 +310,7 @@ namespace Lantean.QBTMud.Services
             return new ShellSessionRefreshResult(ShellSessionRefreshOutcome.RetryableFailure);
         }
 
-        private async Task SynchronizeLocalePreferenceAsync(Preferences? preferences)
+        private async Task SynchronizeLocalePreferenceAsync(Preferences? preferences, bool clientDataRestored)
         {
             if (preferences is null)
             {
@@ -288,6 +319,11 @@ namespace Lantean.QBTMud.Services
 
             if (string.IsNullOrWhiteSpace(preferences.Locale))
             {
+                if (clientDataRestored)
+                {
+                    return;
+                }
+
                 var storedLocaleWhenApiMissing = await _settingsStorageService.GetItemAsStringAsync(LanguageStorageKeys.PreferredLocale);
                 if (!string.IsNullOrWhiteSpace(storedLocaleWhenApiMissing))
                 {
@@ -318,6 +354,11 @@ namespace Lantean.QBTMud.Services
             }
 
             await _settingsStorageService.SetItemAsStringAsync(LanguageStorageKeys.PreferredLocale, apiLocale);
+            if (clientDataRestored)
+            {
+                return;
+            }
+
             _snackbarWorkflow.ShowActionMessage(
                 _languageLocalizer.Translate("AppLocalization", "Language preference changed on server. Click Reload to apply it."),
                 Severity.Warning,

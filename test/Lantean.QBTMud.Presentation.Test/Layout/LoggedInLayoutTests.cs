@@ -2532,6 +2532,32 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
             });
         }
 
+        [Fact]
+        public void GIVEN_RestoredDrawerPreference_WHEN_StartingSession_THEN_ShouldApplyDrawerPreference()
+        {
+            var shellSessionWorkflow = new Mock<IShellSessionWorkflow>();
+            shellSessionWorkflow
+                .Setup(workflow => workflow.LoadAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ShellSessionLoadResult(ShellSessionLoadOutcome.Ready, preferences: CreatePreferences())
+                {
+                    RestoredDrawerOpen = true
+                });
+            TestContext.Services.RemoveAll<IShellSessionWorkflow>();
+            TestContext.Services.AddSingleton(shellSessionWorkflow.Object);
+            bool? drawerOpen = null;
+            var drawerOpenChanged = EventCallback.Factory.Create<bool>(this, value =>
+            {
+                drawerOpen = value;
+            });
+
+            var target = TestContext.Render<LoggedInLayout>(parameters =>
+            {
+                parameters.AddCascadingValue("DrawerOpenChanged", drawerOpenChanged);
+            });
+
+            target.WaitForAssertion(() => drawerOpen.Should().BeTrue());
+        }
+
         private IRenderedComponent<LoggedInLayout> RenderLayout(
             IReadOnlyList<IManagedTimer> timers,
             MudMainData? mainData = null,

@@ -181,6 +181,25 @@ namespace Lantean.QBTMud.Infrastructure.Services
             }
         }
 
+        /// <inheritdoc />
+        public async Task ReloadStoredThemes()
+        {
+            await EnsureInitialized();
+            await _initializationSemaphore.WaitAsync();
+            try
+            {
+                var settings = await _appSettingsService.GetSettingsAsync();
+                ApplyPersistedThemeModePreference(settings.ThemeModePreference);
+                await LoadLocalThemes();
+                RebuildCatalog();
+                await ApplyInitialTheme();
+            }
+            finally
+            {
+                _initializationSemaphore.Release();
+            }
+        }
+
         /// <summary>
         /// Starts a non-blocking preload of repository themes when needed.
         /// </summary>

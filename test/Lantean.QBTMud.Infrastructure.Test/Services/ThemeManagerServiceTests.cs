@@ -58,6 +58,29 @@ namespace Lantean.QBTMud.Infrastructure.Test.Services
         }
 
         [Fact]
+        public async Task GIVEN_NewlyAvailableStoredTheme_WHEN_ReloadingStoredThemes_THEN_ShouldApplySavedThemeAndMode()
+        {
+            var cancellationToken = TestContext.Current.CancellationToken;
+            SetupHttpClient(CreateIndexResponse());
+            SetupFontCatalogValid("Nunito Sans");
+            await _target.EnsureInitialized();
+            await _localStorage.SetItemAsync(_localThemesStorageKey, new List<ThemeDefinition>
+            {
+                new ThemeDefinition { Id = "Id", Name = "Name", FontFamily = "Nunito Sans" }
+            }, cancellationToken);
+            await _localStorage.SetItemAsync(_selectedThemeStorageKey, "Id", cancellationToken);
+            Mock.Get(_appSettingsService)
+                .Setup(service => service.GetSettingsAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new AppSettings { ThemeModePreference = ThemeModePreference.Dark });
+
+            await _target.ReloadStoredThemes();
+
+            _target.CurrentThemeId.Should().Be("Id");
+            _target.CurrentThemeModePreference.Should().Be(ThemeModePreference.Dark);
+            _target.Themes.Should().ContainSingle(theme => theme.Id == "Id" && theme.Source == ThemeSource.Local);
+        }
+
+        [Fact]
         public async Task GIVEN_ThemeModePreferenceConfiguredInAppSettings_WHEN_Initialized_THEN_CurrentThemeModePreferenceMatchesSettings()
         {
             var settings = AppSettings.Default.Clone();

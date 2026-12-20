@@ -9,5 +9,10 @@ namespace Lantean.QBTMud.Application.Services
         /// The qbtmud key prefix used by all qbtmud-owned storage entries.
         /// </summary>
         public const string Prefix = "QbtMud.";
+
+        /// <summary>
+        /// Gets the storage key for the main drawer preference.
+        /// </summary>
+        public const string DrawerOpen = "MainLayout.DrawerOpen";
     }
 }

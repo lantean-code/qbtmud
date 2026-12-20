@@ -26,6 +26,9 @@ namespace Lantean.QBTMud.Presentation.Test.Services
         private readonly IAppSettingsStateService _appSettingsStateService = new AppSettingsStateService();
         private readonly ITorrentCompletionNotificationService _torrentCompletionNotificationService = Mock.Of<ITorrentCompletionNotificationService>(MockBehavior.Strict);
         private readonly TestNavigationManager _navigationManager = new();
+        private readonly IStorageRoutingService _storageRoutingService = Mock.Of<IStorageRoutingService>();
+        private readonly IThemeManagerService _themeManagerService = Mock.Of<IThemeManagerService>();
+        private readonly ILanguageInitializationService _languageInitializationService = Mock.Of<ILanguageInitializationService>();
         private readonly ISnackbarWorkflow _snackbarWorkflow;
 
         public ShellSessionWorkflowTests()
@@ -49,6 +52,54 @@ namespace Lantean.QBTMud.Presentation.Test.Services
             result.Outcome.Should().Be(ShellSessionLoadOutcome.AuthenticationRequired);
             Mock.Get(_apiClient)
                 .Verify(client => client.InitializeAsync(It.IsAny<CancellationToken>()), Times.Never);
+            Mock.Get(_storageRoutingService)
+                .Verify(service => service.RestoreClientDataRouting(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData("", "fr")]
+        [InlineData("de", "de")]
+        public async Task GIVEN_RestoredClientDataRouting_WHEN_LoadingShellSession_THEN_ShouldApplyRestoredBrowserSettings(string apiLocale, string expectedLocale)
+        {
+            var target = CreateTarget();
+            var cancellationToken = Xunit.TestContext.Current.CancellationToken;
+            var settings = new AppSettings { ThemeModePreference = ThemeModePreference.Dark };
+            SetupAuthenticatedSession();
+            await _settingsStorageService.SetItemAsStringAsync(LanguageStorageKeys.PreferredLocale, "fr", cancellationToken);
+            await _settingsStorageService.SetItemAsync(StorageKeys.DrawerOpen, false, cancellationToken);
+            Mock.Get(_apiClient)
+                .Setup(client => client.GetApplicationPreferencesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsSuccessAsync(CreatePreferences(apiLocale));
+            Mock.Get(_apiClient)
+                .Setup(client => client.GetApplicationVersionAsync(It.IsAny<CancellationToken>()))
+                .ReturnsSuccessAsync("Version");
+            Mock.Get(_apiClient)
+                .Setup(client => client.GetMainDataAsync(0, It.IsAny<CancellationToken>()))
+                .ReturnsSuccessAsync(CreateClientMainData());
+            Mock.Get(_dataManager)
+                .Setup(manager => manager.CreateMainData(It.IsAny<ClientMainData>()))
+                .Returns(CreateMainData());
+            var settingsSequence = new MockSequence();
+            Mock.Get(_storageRoutingService).InSequence(settingsSequence)
+                .Setup(service => service.RestoreClientDataRouting(cancellationToken))
+                .ReturnsAsync(true);
+            Mock.Get(_appSettingsService).InSequence(settingsSequence)
+                .Setup(service => service.RefreshSettingsAsync(cancellationToken))
+                .ReturnsAsync(settings);
+
+            var result = await target.LoadAsync(cancellationToken);
+
+            result.Outcome.Should().Be(ShellSessionLoadOutcome.Ready);
+            result.AppSettings.Should().BeSameAs(settings);
+            result.RestoredDrawerOpen.Should().BeFalse();
+            var locale = await _settingsStorageService.GetItemAsStringAsync(LanguageStorageKeys.PreferredLocale, cancellationToken);
+            locale.Should().Be(expectedLocale);
+            Mock.Get(_languageInitializationService)
+                .Verify(service => service.EnsureLanguageResourcesInitialized(cancellationToken), Times.Once);
+            Mock.Get(_themeManagerService)
+                .Verify(service => service.ReloadStoredThemes(), Times.Once);
+            Mock.Get(_snackbar)
+                .Verify(snackbar => snackbar.Add(It.IsAny<string>(), Severity.Warning, It.IsAny<Action<SnackbarOptions>>(), It.IsAny<string>()), Times.Never);
         }
 
         [Fact]
@@ -711,7 +762,10 @@ namespace Lantean.QBTMud.Presentation.Test.Services
                 _appSettingsService,
                 _appSettingsStateService,
                 _torrentCompletionNotificationService,
-                _navigationManager);
+                _navigationManager,
+                _storageRoutingService,
+                _themeManagerService,
+                _languageInitializationService);
         }
 
         private static ClientPreferences CreatePreferences(string locale)
