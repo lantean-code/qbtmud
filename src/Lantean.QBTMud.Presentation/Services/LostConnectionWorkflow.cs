@@ -13,6 +13,7 @@ namespace Lantean.QBTMud.Services
         private readonly SemaphoreSlim _stateLock = new(1, 1);
         private IDialogReference? _dialogReference;
         private bool _isShowing;
+        private bool _isDisconnected;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="LostConnectionWorkflow"/> class.
@@ -33,6 +34,7 @@ namespace Lantean.QBTMud.Services
             await _stateLock.WaitAsync();
             try
             {
+                _isDisconnected = true;
                 if (_dialogReference is not null || _isShowing)
                 {
                     return;
@@ -46,6 +48,25 @@ namespace Lantean.QBTMud.Services
             }
 
             await ShowDialogAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task MarkConnectionRestoredAsync()
+        {
+            IDialogReference? dialogReference;
+            await _stateLock.WaitAsync();
+            try
+            {
+                _isDisconnected = false;
+                dialogReference = _dialogReference;
+                _dialogReference = null;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+
+            dialogReference?.Close();
         }
 
         private async Task ShowDialogAsync()
@@ -76,15 +97,18 @@ namespace Lantean.QBTMud.Services
                 try
                 {
                     _isShowing = false;
-                    if (dialogReference is not null)
+                    if (_isDisconnected)
                     {
                         _dialogReference = dialogReference;
+                        dialogReference = null;
                     }
                 }
                 finally
                 {
                     _stateLock.Release();
                 }
+
+                dialogReference?.Close();
             }
         }
     }

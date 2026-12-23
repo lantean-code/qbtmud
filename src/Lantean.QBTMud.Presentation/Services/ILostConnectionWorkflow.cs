@@ -10,5 +10,11 @@ namespace Lantean.QBTMud.Services
         /// </summary>
         /// <returns>A task that completes when the transition has been processed.</returns>
         Task MarkLostConnectionAsync();
+
+        /// <summary>
+        /// Closes the lost-connection dialog after connectivity returns.
+        /// </summary>
+        /// <returns>A task that completes when the transition has been processed.</returns>
+        Task MarkConnectionRestoredAsync();
     }
 }

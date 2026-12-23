@@ -5,6 +5,28 @@ namespace Lantean.QBTMud.Core.Interop
     public static class InteropHelper
     {
         /// <summary>
+        /// Subscribes to transitions that make the tab visible.
+        /// </summary>
+        /// <param name="runtime">The JavaScript runtime.</param>
+        /// <param name="reference">The .NET callback reference.</param>
+        /// <returns>The subscription identifier.</returns>
+        public static ValueTask<long> SubscribeTabVisible<T>(this IJSRuntime runtime, DotNetObjectReference<T> reference) where T : class
+        {
+            return runtime.InvokeAsync<long>("qbt.subscribeTabVisible", reference);
+        }
+
+        /// <summary>
+        /// Removes a tab visibility subscription.
+        /// </summary>
+        /// <param name="runtime">The JavaScript runtime.</param>
+        /// <param name="subscriptionId">The subscription identifier.</param>
+        /// <returns>A task that completes when the subscription is removed.</returns>
+        public static ValueTask UnsubscribeTabVisible(this IJSRuntime runtime, long subscriptionId)
+        {
+            return runtime.InvokeVoidAsync("qbt.unsubscribeTabVisible", subscriptionId);
+        }
+
+        /// <summary>
         /// Gets the bounding client rectangle for the first element matching the selector.
         /// </summary>
         /// <param name="runtime">The JavaScript runtime.</param>
