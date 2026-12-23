@@ -56,6 +56,171 @@ namespace Lantean.QBTMud.Application.Test.Services
                 _apiFeedbackWorkflow, new ClientDataCacheState(), _localStorageService);
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task GIVEN_FreshBrowserAndServerWizardProgress_WHEN_RestoringClientDataRouting_THEN_ShouldPlanOnlyPendingWizardSteps(bool allStepsAcknowledged)
+        {
+            var cancellationToken = TestContext.Current.CancellationToken;
+            var capabilityState = new WebApiCapabilityState(new Version(2, 13, 1), true);
+            Mock.Get(_webApiCapabilityService)
+                .Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(capabilityState);
+
+            _jsRuntime
+                .Setup(runtime => runtime.InvokeAsync<BrowserStorageEntry[]?>(
+                    "qbt.getLocalStorageEntriesByPrefix",
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<object?[]?>()))
+                .ReturnsAsync([new BrowserStorageEntry("QbtMud.ThemeManager.BootstrapCss.Light", "LightCss")]);
+            var state = new WelcomeWizardState
+            {
+                AcknowledgedStepIds = WelcomeWizardStepCatalog.KnownStepIds
+                    .Where(id => allStepsAcknowledged || id != WelcomeWizardStepCatalog.TorrentDetailsStepId)
+                    .ToHashSet(StringComparer.Ordinal)
+            };
+            var serverSettings = new AppSettings { ThemeModePreference = ThemeModePreference.Dark };
+            Mock.Get(_clientDataStorageAdapter)
+                .Setup(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ClientDataLoadResult.FromEntries(new Dictionary<string, JsonElement>
+                {
+                    ["QbtMud.WelcomeWizard.State.v2"] = JsonSerializer.SerializeToElement(state),
+                    ["QbtMud.AppSettings.State.v2"] = JsonSerializer.SerializeToElement(serverSettings)
+                }));
+            var settingsStorage = new SettingsStorageService(new ClientDataCacheState(), _localStorageService, _target,
+                _webApiCapabilityService, _clientDataStorageAdapter, _apiFeedbackWorkflow, _localStorageService);
+            var planBuilder = new WelcomeWizardPlanBuilder(new WelcomeWizardStateService(settingsStorage), _webApiCapabilityService);
+            var initialSettings = await _target.GetSettingsAsync(cancellationToken);
+
+            var restored = await _target.RestoreClientDataRouting(cancellationToken);
+            var plan = await planBuilder.BuildPlanAsync(cancellationToken);
+            var restoredSettings = await settingsStorage.GetItemAsync<AppSettings>(AppSettings.StorageKey, cancellationToken);
+
+            initialSettings.MasterStorageType.Should().Be(StorageType.LocalStorage);
+            restored.Should().BeTrue();
+            restoredSettings!.ThemeModePreference.Should().Be(ThemeModePreference.Dark);
+            plan.ShouldShowWizard.Should().Be(!allStepsAcknowledged);
+            if (!allStepsAcknowledged)
+            {
+                plan.PendingSteps.Select(step => step.Id).Should().Equal(WelcomeWizardStepCatalog.TorrentDetailsStepId);
+            }
+
+            var persistedSettings = await _localStorageService.GetItemAsync<StorageRoutingSettings>(StorageRoutingSettings.StorageKey, cancellationToken);
+            persistedSettings!.MasterStorageType.Should().Be(StorageType.ClientData);
+            Mock.Get(_clientDataStorageAdapter)
+                .Verify(adapter => adapter.StorePrefixedEntriesAsync(It.IsAny<IReadOnlyDictionary<string, object?>>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Theory]
+        [InlineData("QbtMud.StorageRouting.Settings.v1")]
+        [InlineData("QbtMud.AppSettings.State.v1")]
+        [InlineData("QbtMud.WelcomeWizard.Completed.v1")]
+        [InlineData("QbtMud.SettingsStorage.PendingClientData.v1")]
+        public async Task GIVEN_ExistingBrowserSettings_WHEN_RestoringClientDataRouting_THEN_ShouldSkipServerLookup(string key)
+        {
+            _jsRuntime
+                .Setup(runtime => runtime.InvokeAsync<BrowserStorageEntry[]?>(
+                    "qbt.getLocalStorageEntriesByPrefix",
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<object?[]?>()))
+                .ReturnsAsync([new BrowserStorageEntry(key, "Value")]);
+
+            var restored = await _target.RestoreClientDataRouting(TestContext.Current.CancellationToken);
+
+            restored.Should().BeFalse();
+            Mock.Get(_clientDataStorageAdapter)
+                .Verify(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GIVEN_UnsupportedWebApi_WHEN_RestoringClientDataRouting_THEN_ShouldSkipServerLookup()
+        {
+            Mock.Get(_webApiCapabilityService)
+                .Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new WebApiCapabilityState(new Version(2, 12), false));
+
+            var restored = await _target.RestoreClientDataRouting(TestContext.Current.CancellationToken);
+
+            restored.Should().BeFalse();
+            Mock.Get(_clientDataStorageAdapter)
+                .Verify(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GIVEN_NoRoutableServerSettings_WHEN_RestoringClientDataRouting_THEN_ShouldKeepLocalStorage()
+        {
+            Mock.Get(_webApiCapabilityService)
+                .Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new WebApiCapabilityState(new Version(2, 13, 1), true));
+            Mock.Get(_clientDataStorageAdapter)
+                .Setup(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ClientDataLoadResult.FromEntries(new Dictionary<string, JsonElement>
+                {
+                    ["QbtMud.AppSettings.State.v2"] = JsonSerializer.SerializeToElement<AppSettings?>(null),
+                    ["QbtMud.ThemeManager.BootstrapCss.Light"] = JsonSerializer.SerializeToElement("LightCss"),
+                    ["other.AppSettings.State.v2"] = JsonSerializer.SerializeToElement(new AppSettings())
+                }));
+
+            var restored = await _target.RestoreClientDataRouting(TestContext.Current.CancellationToken);
+
+            restored.Should().BeFalse();
+            var settings = await _target.GetSettingsAsync(TestContext.Current.CancellationToken);
+            settings.MasterStorageType.Should().Be(StorageType.LocalStorage);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task GIVEN_UnreadableClientData_WHEN_RestoringClientDataRouting_THEN_ShouldKeepLocalStorage(bool malformed)
+        {
+            Mock.Get(_webApiCapabilityService)
+                .Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new WebApiCapabilityState(new Version(2, 13, 1), true));
+            var loadSetup = Mock.Get(_clientDataStorageAdapter)
+                .Setup(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()));
+            if (malformed)
+            {
+                loadSetup.ThrowsAsync(new JsonException());
+            }
+            else
+            {
+                loadSetup.ReturnsAsync(ClientDataLoadResult.Failure);
+            }
+
+            var restored = await _target.RestoreClientDataRouting(TestContext.Current.CancellationToken);
+
+            restored.Should().BeFalse();
+            var settings = await _localStorageService.GetItemAsync<StorageRoutingSettings>(StorageRoutingSettings.StorageKey, TestContext.Current.CancellationToken);
+            settings.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GIVEN_LocalSettingsAppearDuringLookup_WHEN_RestoringClientDataRouting_THEN_ShouldKeepLocalStorage()
+        {
+            Mock.Get(_webApiCapabilityService)
+                .Setup(service => service.GetCapabilityStateAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new WebApiCapabilityState(new Version(2, 13, 1), true));
+            Mock.Get(_clientDataStorageAdapter)
+                .Setup(adapter => adapter.LoadPrefixedEntriesAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(ClientDataLoadResult.FromEntries(new Dictionary<string, JsonElement>
+                {
+                    ["QbtMud.AppSettings.State.v2"] = JsonSerializer.SerializeToElement(new AppSettings())
+                }));
+            _jsRuntime
+                .SetupSequence(runtime => runtime.InvokeAsync<BrowserStorageEntry[]?>(
+                    "qbt.getLocalStorageEntriesByPrefix",
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<object?[]?>()))
+                .ReturnsAsync([])
+                .ReturnsAsync([new BrowserStorageEntry("QbtMud.StorageRouting.Settings.v1", "Value")]);
+
+            var restored = await _target.RestoreClientDataRouting(TestContext.Current.CancellationToken);
+
+            restored.Should().BeFalse();
+            var settings = await _localStorageService.GetItemAsync<StorageRoutingSettings>(StorageRoutingSettings.StorageKey, TestContext.Current.CancellationToken);
+            settings.Should().BeNull();
+        }
+
         [Fact]
         public void GIVEN_MasterGroupAndItemOverrides_WHEN_ResolveEffectiveStorageType_THEN_ShouldApplyItemThenGroupThenMasterPrecedence()
         {

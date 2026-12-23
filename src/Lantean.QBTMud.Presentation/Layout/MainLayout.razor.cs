@@ -12,7 +12,6 @@ namespace Lantean.QBTMud.Layout
 {
     public partial class MainLayout : IDisposable
     {
-        private const string _drawerOpenStorageKey = "MainLayout.DrawerOpen";
         private const string _bootstrapThemeCssLightStorageKey = "ThemeManager.BootstrapCss.Light";
         private const string _bootstrapThemeCssDarkStorageKey = "ThemeManager.BootstrapCss.Dark";
         private const string _bootstrapThemeIsDarkStorageKey = "ThemeManager.BootstrapIsDark";
@@ -136,7 +135,7 @@ namespace Lantean.QBTMud.Layout
         protected async Task ToggleDrawer()
         {
             await SetDrawerOpenAsync(!DrawerOpen);
-            await SettingsStorage.SetItemAsync(_drawerOpenStorageKey, DrawerOpen);
+            await SettingsStorage.SetItemAsync(StorageKeys.DrawerOpen, DrawerOpen);
         }
 
         protected override void OnParametersSet()
@@ -168,7 +167,7 @@ namespace Lantean.QBTMud.Layout
 
             if (firstRender)
             {
-                var storedDrawerOpen = await SettingsStorage.GetItemAsync<bool?>(_drawerOpenStorageKey);
+                var storedDrawerOpen = await SettingsStorage.GetItemAsync<bool?>(StorageKeys.DrawerOpen);
 
                 if (storedDrawerOpen.GetValueOrDefault())
                 {

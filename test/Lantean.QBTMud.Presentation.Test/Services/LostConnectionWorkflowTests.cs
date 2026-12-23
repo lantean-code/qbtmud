@@ -9,6 +9,38 @@ namespace Lantean.QBTMud.Presentation.Test.Services
 {
     public sealed class LostConnectionWorkflowTests
     {
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task GIVEN_DisconnectDialogRequested_WHEN_ConnectionRecovers_THEN_ClosesDialogAndAllowsAnotherOutage(bool stillOpening)
+        {
+            var dialogService = new Mock<IDialogService>();
+            var dialogReference = new Mock<IDialogReference>();
+            var opening = new TaskCompletionSource<IDialogReference>(TaskCreationOptions.RunContinuationsAsynchronously);
+            dialogService.SetupSequence(service => service.ShowAsync<LostConnectionDialog>(It.IsAny<string?>(), It.IsAny<DialogOptions>()))
+                .Returns(opening.Task)
+                .ReturnsAsync(dialogReference.Object);
+            var target = new LostConnectionWorkflow(dialogService.Object, Mock.Of<ILogger<LostConnectionWorkflow>>());
+
+            var showDialog = target.MarkLostConnectionAsync();
+            if (stillOpening)
+            {
+                await target.MarkConnectionRestoredAsync();
+                opening.SetResult(dialogReference.Object);
+                await showDialog;
+            }
+            else
+            {
+                opening.SetResult(dialogReference.Object);
+                await showDialog;
+                await target.MarkConnectionRestoredAsync();
+            }
+
+            dialogReference.Verify(dialog => dialog.Close(), Times.Once);
+            await target.MarkLostConnectionAsync();
+            dialogService.Verify(service => service.ShowAsync<LostConnectionDialog>(It.IsAny<string?>(), It.IsAny<DialogOptions>()), Times.Exactly(2));
+        }
+
         [Fact]
         public async Task GIVEN_NoActiveDialog_WHEN_TriggerInvoked_THEN_ShouldShowLostConnectionDialog()
         {

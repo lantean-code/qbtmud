@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.JSInterop;
 using Moq;
 using MudBlazor;
 using QBittorrent.ApiClient;
@@ -1001,11 +1002,16 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
         }
 
         [Fact]
-        public async Task GIVEN_StartupAuthCheckFailsWithNoResponse_WHEN_Initialized_THEN_ShowsLostConnectionWithoutNavigatingToLogin()
+        public async Task GIVEN_StartupAuthCheckFailsWithNoResponse_WHEN_RetryAlsoFails_THEN_ShowsLostConnectionWithoutNavigatingToLogin()
         {
             DisposeDefaultTarget();
             await TestContext.SessionStorage.SetItemAsync(_pendingDownloadStorageKey, "magnet:?xt=urn:btih:ABC", Xunit.TestContext.Current.CancellationToken);
             _dialogService.ClearInvocations();
+            Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
+            Mock.Get(_refreshTimer)
+                .Setup(t => t.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()))
+                .Callback<Func<CancellationToken, Task<ManagedTimerTickResult>>, CancellationToken>((callback, _) => handler = callback)
+                .ReturnsAsync(true);
 
             Mock.Get(_apiClient)
                 .Setup(c => c.CheckAuthStateAsync(It.IsAny<CancellationToken>()))
@@ -1014,6 +1020,12 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
             var target = RenderLayout(new List<IManagedTimer>());
 
             target.FindComponent<MudProgressLinear>().Should().NotBeNull();
+            target.WaitForAssertion(() => handler.Should().NotBeNull());
+            _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
+                It.IsAny<string?>(), It.IsAny<DialogOptions>()), Times.Never);
+            var result = await target.InvokeAsync(() => handler!(Xunit.TestContext.Current.CancellationToken));
+            result.Action.Should().Be(ManagedTimerTickAction.Continue);
+            Mock.Get(_refreshTimer).Verify(timer => timer.PauseAsync(It.IsAny<CancellationToken>()), Times.Once);
             target.WaitForAssertion(() =>
             {
                 _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
@@ -1114,13 +1126,14 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
         }
 
         [Fact]
-        public async Task GIVEN_StartupAuthCheckFailsWithApiError_WHEN_RecoveryTickLosesConnection_THEN_ShowsLostConnectionAndStops()
+        public async Task GIVEN_StartupAuthCheckFailsWithApiError_WHEN_RecoveryTicksConfirmLostConnection_THEN_ShowsLostConnectionAndPauses()
         {
             DisposeDefaultTarget();
             Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
 
             Mock.Get(_apiClient).SetupSequence(c => c.CheckAuthStateAsync(It.IsAny<CancellationToken>()))
                 .ReturnsFailure(ApiFailureKind.ServerError, "Server", HttpStatusCode.InternalServerError)
+                .ReturnsFailure<bool>(ApiFailureKind.NoResponse, "Unavailable")
                 .ReturnsFailure<bool>(ApiFailureKind.NoResponse, "Unavailable");
 
             Mock.Get(_refreshTimer)
@@ -1133,9 +1146,12 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
             target.FindComponent<MudProgressLinear>().Should().NotBeNull();
             target.WaitForAssertion(() => handler.Should().NotBeNull());
 
+            var firstResult = await handler!(CancellationToken.None);
             var result = await handler!(CancellationToken.None);
 
-            result.Action.Should().Be(ManagedTimerTickAction.Stop);
+            firstResult.Action.Should().Be(ManagedTimerTickAction.Continue);
+            result.Action.Should().Be(ManagedTimerTickAction.Continue);
+            Mock.Get(_refreshTimer).Verify(timer => timer.PauseAsync(It.IsAny<CancellationToken>()), Times.Once);
             _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
                 It.IsAny<string?>(),
                 It.IsAny<DialogOptions>()), Times.Once);
@@ -1736,7 +1752,7 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
         }
 
         [Fact]
-        public async Task GIVEN_AuthenticationCompletesAfterFirstRender_WHEN_MainLoopStarts_THEN_NoResponseTickMarksLostConnection()
+        public async Task GIVEN_AuthenticationCompletesAfterFirstRender_WHEN_FirstRefreshGetsNoResponse_THEN_ContinuesPolling()
         {
             var tickSource = new TaskCompletionSource<bool>();
             Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
@@ -1760,6 +1776,8 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
                 timer => timer.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()),
                 Times.Never);
 
+            await target.Instance.OnTabVisible();
+            Mock.Get(_apiClient).Verify(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
             tickSource.SetResult(true);
 
             target.WaitForAssertion(() =>
@@ -1772,14 +1790,14 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
 
             var result = await handler!(CancellationToken.None);
 
-            result.Action.Should().Be(ManagedTimerTickAction.Stop);
+            result.Action.Should().Be(ManagedTimerTickAction.Continue);
             _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
                 It.IsAny<string?>(),
-                It.IsAny<DialogOptions>()), Times.Once);
+                It.IsAny<DialogOptions>()), Times.Never);
         }
 
         [Fact]
-        public async Task GIVEN_RefreshTickNoResponse_WHEN_Ticked_THEN_LostConnectionSetAndStops()
+        public async Task GIVEN_ConsecutiveRefreshConnectivityFailures_WHEN_Ticked_THEN_ShowsLostConnectionAndPauses()
         {
             Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
             var probeBody = CreateProbeBody();
@@ -1788,7 +1806,8 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
 
             Mock.Get(_apiClient).SetupSequence(c => c.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(CreateClientMainData())
-                .ReturnsFailure(ApiFailureKind.NoResponse, "qBittorrent client is not reachable.");
+                .ReturnsFailure(ApiFailureKind.Timeout, "Timed out")
+                .ReturnsFailure(ApiFailureKind.NoResponse, "Unavailable");
 
             Mock.Get(_dataManager).Setup(m => m.CreateMainData(It.IsAny<ClientModels.MainData>())).Returns(mainData);
 
@@ -1802,12 +1821,113 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
 
             target.WaitForAssertion(() => handler.Should().NotBeNull());
 
+            var firstResult = await handler!(CancellationToken.None);
+            _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
+                It.IsAny<string?>(), It.IsAny<DialogOptions>()), Times.Never);
             var result = await handler!(CancellationToken.None);
 
-            result.Action.Should().Be(ManagedTimerTickAction.Stop);
+            firstResult.Action.Should().Be(ManagedTimerTickAction.Continue);
+            result.Action.Should().Be(ManagedTimerTickAction.Continue);
+            Mock.Get(_refreshTimer).Verify(timer => timer.PauseAsync(It.IsAny<CancellationToken>()), Times.Once);
             _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
                 It.IsAny<string?>(),
                 It.IsAny<DialogOptions>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task GIVEN_PausedRefreshAndLostConnectionDialog_WHEN_TabBecomesVisibleAndServerResponds_THEN_ClosesDialogAndResumesTimer()
+        {
+            var dialogReference = new Mock<IDialogReference>();
+            _dialogServiceMock
+                .Setup(service => service.ShowAsync<LostConnectionDialog>(It.IsAny<string?>(), It.IsAny<DialogOptions>()))
+                .ReturnsAsync(dialogReference.Object);
+            Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
+            Mock.Get(_refreshTimer)
+                .Setup(timer => timer.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()))
+                .Callback<Func<CancellationToken, Task<ManagedTimerTickResult>>, CancellationToken>((callback, _) => handler = callback)
+                .ReturnsAsync(true);
+            Mock.Get(_apiClient).SetupSequence(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateClientMainData())
+                .ReturnsFailure(ApiFailureKind.Timeout, "Timed out")
+                .ReturnsFailure(ApiFailureKind.NoResponse, "Unavailable")
+                .ReturnsFailure(ApiFailureKind.NoResponse, "Unavailable")
+                .ReturnsAsync(CreateClientMainData());
+
+            var target = RenderLayout(new List<IManagedTimer>());
+            target.WaitForAssertion(() => handler.Should().NotBeNull());
+            var cancellationToken = Xunit.TestContext.Current.CancellationToken;
+            await target.InvokeAsync(() => handler!(cancellationToken));
+            await target.InvokeAsync(() => handler!(cancellationToken));
+            await target.InvokeAsync(() => handler!(cancellationToken));
+            Mock.Get(_apiClient).Verify(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
+
+            await target.Instance.OnTabVisible();
+
+            dialogReference.Verify(dialog => dialog.Close(), Times.Never);
+            Mock.Get(_refreshTimer).Verify(timer => timer.ResumeAsync(It.IsAny<CancellationToken>()), Times.Never);
+
+            await target.Instance.OnTabVisible();
+
+            dialogReference.Verify(dialog => dialog.Close(), Times.Once);
+            Mock.Get(_refreshTimer).Verify(timer => timer.PauseAsync(It.IsAny<CancellationToken>()), Times.Once);
+            Mock.Get(_refreshTimer).Verify(timer => timer.ResumeAsync(It.IsAny<CancellationToken>()), Times.Once);
+            Mock.Get(_refreshTimer).Verify(timer => timer.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task GIVEN_VisibilityRetryInProgress_WHEN_DisposedWithDisconnectedInterop_THEN_CancelsRetryAndIgnoresFurtherCallbacks()
+        {
+            var requestStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var pendingResponse = new TaskCompletionSource<ApiResult<ClientModels.MainData>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            TestContext.JSInterop.Setup<long>("qbt.subscribeTabVisible", _ => true).SetResult(1);
+            var unsubscribe = TestContext.JSInterop.SetupVoid("qbt.unsubscribeTabVisible", 1L);
+            unsubscribe.SetException(new JSDisconnectedException("Browser connection ended."));
+            Mock.Get(_apiClient)
+                .Setup(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsSuccessAsync(CreateClientMainData());
+            Mock.Get(_apiClient)
+                .Setup(client => client.GetMainDataAsync(1, It.IsAny<CancellationToken>()))
+                .Returns((int _, CancellationToken token) =>
+                {
+                    requestStarted.SetResult();
+                    return pendingResponse.Task.WaitAsync(token);
+                });
+            var target = RenderLayout(new List<IManagedTimer>());
+            var cancellationToken = Xunit.TestContext.Current.CancellationToken;
+
+            var retry = target.Instance.OnTabVisible();
+            await requestStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), cancellationToken);
+            await target.InvokeAsync(async () => await target.Instance.DisposeAsync());
+            await retry;
+            await target.Instance.OnTabVisible();
+
+            unsubscribe.Invocations.Should().ContainSingle();
+            Mock.Get(_refreshTimer).Verify(timer => timer.DisposeAsync(), Times.Once);
+            Mock.Get(_apiClient).Verify(client => client.GetMainDataAsync(1, It.IsAny<CancellationToken>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task GIVEN_RefreshTimedOut_WHEN_NextRefreshSucceeds_THEN_ClearsPendingConnectivityFailure()
+        {
+            Mock.Get(_apiClient).SetupSequence(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(CreateClientMainData())
+                .ReturnsFailure(ApiFailureKind.Timeout, "Timed out")
+                .ReturnsAsync(CreateClientMainData())
+                .ReturnsFailure(ApiFailureKind.NoResponse, "Unavailable");
+            Func<CancellationToken, Task<ManagedTimerTickResult>>? handler = null;
+            Mock.Get(_refreshTimer)
+                .Setup(t => t.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()))
+                .Callback<Func<CancellationToken, Task<ManagedTimerTickResult>>, CancellationToken>((callback, _) => handler = callback)
+                .ReturnsAsync(true);
+            var target = RenderLayout(new List<IManagedTimer>(), body: CreateProbeBody());
+            target.WaitForAssertion(() => handler.Should().NotBeNull());
+            var cancellationToken = Xunit.TestContext.Current.CancellationToken;
+
+            (await handler!(cancellationToken)).Action.Should().Be(ManagedTimerTickAction.Continue);
+            (await handler!(cancellationToken)).Action.Should().Be(ManagedTimerTickAction.Continue);
+            (await handler!(cancellationToken)).Action.Should().Be(ManagedTimerTickAction.Continue);
+            _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
+                It.IsAny<string?>(), It.IsAny<DialogOptions>()), Times.Never);
         }
 
         [Fact]
@@ -1879,6 +1999,8 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
             result.Action.Should().Be(ManagedTimerTickAction.Stop);
             target.WaitForAssertion(() => _navigationManager.LastNavigationUri.Should().Be("login"));
             _navigationManager.ForceLoad.Should().BeTrue();
+            await target.Instance.OnTabVisible();
+            Mock.Get(_apiClient).Verify(client => client.GetMainDataAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
             _dialogServiceMock.Verify(service => service.ShowAsync<LostConnectionDialog>(
                 It.IsAny<string?>(),
                 It.IsAny<DialogOptions>()), Times.Never);
@@ -2530,6 +2652,32 @@ namespace Lantean.QBTMud.Presentation.Test.Layout
                     t => t.StartAsync(It.IsAny<Func<CancellationToken, Task<ManagedTimerTickResult>>>(), It.IsAny<CancellationToken>()),
                     Times.Once);
             });
+        }
+
+        [Fact]
+        public void GIVEN_RestoredDrawerPreference_WHEN_StartingSession_THEN_ShouldApplyDrawerPreference()
+        {
+            var shellSessionWorkflow = new Mock<IShellSessionWorkflow>();
+            shellSessionWorkflow
+                .Setup(workflow => workflow.LoadAsync(It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ShellSessionLoadResult(ShellSessionLoadOutcome.Ready, preferences: CreatePreferences())
+                {
+                    RestoredDrawerOpen = true
+                });
+            TestContext.Services.RemoveAll<IShellSessionWorkflow>();
+            TestContext.Services.AddSingleton(shellSessionWorkflow.Object);
+            bool? drawerOpen = null;
+            var drawerOpenChanged = EventCallback.Factory.Create<bool>(this, value =>
+            {
+                drawerOpen = value;
+            });
+
+            var target = TestContext.Render<LoggedInLayout>(parameters =>
+            {
+                parameters.AddCascadingValue("DrawerOpenChanged", drawerOpenChanged);
+            });
+
+            target.WaitForAssertion(() => drawerOpen.Should().BeTrue());
         }
 
         private IRenderedComponent<LoggedInLayout> RenderLayout(

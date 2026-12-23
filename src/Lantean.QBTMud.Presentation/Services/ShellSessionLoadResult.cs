@@ -63,5 +63,10 @@ namespace Lantean.QBTMud.Services
         /// Gets the next qBittorrent request identifier.
         /// </summary>
         public int RequestId { get; init; }
+
+        /// <summary>
+        /// Gets the drawer preference restored during ClientData setup.
+        /// </summary>
+        public bool? RestoredDrawerOpen { get; init; }
     }
 }

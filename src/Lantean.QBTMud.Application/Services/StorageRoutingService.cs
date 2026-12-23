@@ -86,6 +86,52 @@ namespace Lantean.QBTMud.Application.Services
         }
 
         /// <inheritdoc />
+        public async Task<bool> RestoreClientDataRouting(CancellationToken cancellationToken = default)
+        {
+            await _initializationSemaphore.WaitAsync(cancellationToken);
+            try
+            {
+                if (await HasLocalSettings(cancellationToken))
+                {
+                    return false;
+                }
+
+                var capabilityState = await _webApiCapabilityService.GetCapabilityStateAsync(cancellationToken);
+                if (!capabilityState.SupportsClientData)
+                {
+                    return false;
+                }
+
+                var result = await _clientDataStorageAdapter.LoadPrefixedEntriesAsync(cancellationToken);
+                if (!result.Succeeded || result.Entries is null || !result.Entries.Any(entry =>
+                    entry.Value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
+                    && ToUnprefixedKey(entry.Key) is { } key
+                    && _storageCatalogService.MatchItemByKey(key) is not null))
+                {
+                    return false;
+                }
+
+                if (await HasLocalSettings(cancellationToken))
+                {
+                    return false;
+                }
+
+                var settings = new StorageRoutingSettings { MasterStorageType = StorageType.ClientData };
+                await _localStorageService.SetItemAsync(StorageRoutingSettings.StorageKey, settings, cancellationToken);
+                _cachedSettings = settings;
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+            finally
+            {
+                _initializationSemaphore.Release();
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<StorageRoutingSettings> SaveSettingsAsync(StorageRoutingSettings settings, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(settings);
@@ -146,6 +192,14 @@ namespace Lantean.QBTMud.Application.Services
             }
 
             return configuredStorageType;
+        }
+
+        private async Task<bool> HasLocalSettings(CancellationToken cancellationToken)
+        {
+            var entries = await _localStorageEntryAdapter.GetEntriesAsync(cancellationToken);
+            return entries.Any(entry => entry is not null && ToUnprefixedKey(entry.Key) is { } key
+                && (key is StorageRoutingSettings.StorageKey or SettingsStorageService._pendingChangesStorageKey
+                    || _storageCatalogService.MatchItemByKey(key) is not null));
         }
 
         private StorageType ResolveConfiguredStorageType(string key, StorageRoutingSettings settings)

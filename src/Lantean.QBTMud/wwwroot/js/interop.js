@@ -144,6 +144,33 @@ function initializePwaInstallPromptInterop() {
 initializePwaInstallPromptInterop();
 initializeNotificationPermissionInterop();
 
+const tabVisibleSubscribers = new Map();
+let nextTabVisibleSubscriptionId = 0;
+
+window.qbt.subscribeTabVisible = (reference) => {
+    const subscriptionId = ++nextTabVisibleSubscriptionId;
+    tabVisibleSubscribers.set(subscriptionId, reference);
+    return subscriptionId;
+};
+
+window.qbt.unsubscribeTabVisible = (subscriptionId) => {
+    tabVisibleSubscribers.delete(subscriptionId);
+};
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") {
+        return;
+    }
+
+    for (const [subscriptionId, reference] of tabVisibleSubscribers) {
+        reference.invokeMethodAsync("OnTabVisible").catch(error => {
+            if (tabVisibleSubscribers.has(subscriptionId)) {
+                console.error("Unable to notify qbtmud that the tab is visible.", error);
+            }
+        });
+    }
+});
+
 function createTestInstallPromptEvent() {
     return {
         prompt: () => Promise.resolve(),

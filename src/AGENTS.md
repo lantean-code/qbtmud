@@ -56,10 +56,14 @@
 - Use `NavigationManager.NavigateToHome(forceLoad: true)` when reloading the app root.
 - Do not use `NavigationManager.NavigateTo(..., forceLoad: true)` for external URLs or for routes that are not valid in the active routing setup.
 
+### Blazor and JavaScript
+- Keep bootstrap scripts focused on starting the app. Implement component lifecycle, events, rendering, and application behaviour in C# and Razor.
+- Use JavaScript after startup only when required browser functionality has no suitable Blazor or MudBlazor API. Implement the JavaScript in qbtmud's shared interop file, `src/Lantean.QBTMud/wwwroot/js/interop.js`, and expose it through a typed .NET interop helper or service.
+- Keep Razor components free of inline scripts and direct calls to JavaScript identifiers. Do not add standalone scripts or modules for component features.
+
 ### UI Composition (MudBlazor)
-- When implementing or updating UI, prefer MudBlazor components for structure, layout, spacing, and interaction behavior.
-- Only use custom HTML/CSS for UI structure when the required result cannot be achieved with MudBlazor components.
-- Keep custom CSS focused on small visual adjustments; do not replace standard MudBlazor layout/content components unless necessary.
+- Use MudBlazor components for structure, layout, spacing, and interaction whenever they can meet the requirement. Use their parameters, theme options, and utility classes before adding custom CSS.
+- Use custom HTML or CSS only when MudBlazor's built-in options cannot meet the requirement. Keep custom styling limited to the component that needs it.
 
 ### Razor Component Structure
 - Razor components must keep markup in `.razor` files and C# members in adjacent `.razor.cs` code-behind files using `public partial class <ComponentName>`.
@@ -67,15 +71,10 @@
 - Component `.razor.cs` files are the allowed exception to the general "avoid partial classes" rule.
 
 ### CSS Ownership
-- The default location for CSS is the `.razor.css` file adjacent to the Razor component that renders the affected element.
-- Shared CSS must be owned by a shared Razor component. Do not add generic global classes for repeated component/page patterns.
-- `src/Lantean.QBTMud/wwwroot/css/app.css` is reserved for host/root CSS, Blazor loading/error UI, static non-Razor output, and verified unavoidable MudBlazor provider/portal selectors.
-- New global utility classes are not allowed without explicit design approval.
-- Before moving or adding a selector, classify the rendered DOM owner:
-  - If the same Razor file renders the element, place the selector in that component's `.razor.css`.
-  - If the same structure is repeated across pages, create or use a shared wrapper component and place the selector there.
-  - If a MudBlazor child component renders the target element, anchor from real HTML owned by the component and use `::deep`.
-  - If a dialog, popover, snackbar, provider, or portal renders the target outside the component scope, keep the selector global unless the final DOM is verified to carry the component scope attribute.
+- Put custom CSS in the adjacent `.razor.css` file of the Razor component that owns the markup. Create a component to own the markup and styles if none exists. Use a shared component for styles needed across pages.
+- Do not add global styles or utility classes for component UI. Use `src/Lantean.QBTMud/wwwroot/css/app.css` when maintaining existing host or global styles.
+- If a MudBlazor child renders the target element, use `::deep` anchored to an HTML element owned by the Razor component.
+- For content rendered outside the component scope by a dialog, popover, snackbar, provider, or portal, use MudBlazor's configuration options first. If custom styling is needed, create or update a component inside the rendered content so it can own the styles. Verify that the rendered DOM carries the expected scope.
 - Do not assume `Class`, `ContentClass`, `PopoverClass`, `BackgroundClass`, `HeaderClass`, or generated row/cell class strings are scope-safe. Verify the rendered DOM receives the component scope attribute before moving those selectors out of `app.css`.
 - `::deep` selectors must always be anchored from a component-owned HTML element, for example `.search-page ::deep .mud-card-content`.
 - Avoid isolated selectors whose rightmost target is produced by a child component unless the final DOM has been verified. Prefer wrapping the child component in a local `<div class="...">`.

@@ -60,6 +60,12 @@ namespace Lantean.QBTMud.Application.Services
         Task EnsureInitialized();
 
         /// <summary>
+        /// Reloads the saved themes and applies the saved selection after storage routing changes.
+        /// </summary>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        Task ReloadStoredThemes();
+
+        /// <summary>
         /// Starts a non-blocking preload of repository themes when needed.
         /// </summary>
         /// <returns>A task representing the asynchronous operation.</returns>

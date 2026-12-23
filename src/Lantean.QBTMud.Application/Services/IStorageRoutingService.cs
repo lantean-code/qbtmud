@@ -15,6 +15,13 @@ namespace Lantean.QBTMud.Application.Services
         Task<StorageRoutingSettings> GetSettingsAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// Restores ClientData routing for an authenticated browser without saved settings.
+        /// </summary>
+        /// <param name="cancellationToken">The cancellation token.</param>
+        /// <returns>Whether ClientData routing was restored.</returns>
+        Task<bool> RestoreClientDataRouting(CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Saves routing settings and migrates changed items across storage types before persisting.
         /// </summary>
         /// <param name="settings">The routing settings to save.</param>

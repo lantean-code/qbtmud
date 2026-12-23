@@ -3,10 +3,12 @@ using Lantean.QBTMud.Application.Services.Localization;
 using Lantean.QBTMud.Components;
 using Lantean.QBTMud.Core;
 using Lantean.QBTMud.Core.Helpers;
+using Lantean.QBTMud.Core.Interop;
 using Lantean.QBTMud.Core.Models;
 using Lantean.QBTMud.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using MudBlazor;
 using MudMainData = Lantean.QBTMud.Core.Models.MainData;
 using MudTorrent = Lantean.QBTMud.Core.Models.Torrent;
@@ -27,11 +29,19 @@ namespace Lantean.QBTMud.Layout
         private Task? _refreshLoopTask;
         private bool _authConfirmed;
         private bool _startupRecoveryPending;
+        private bool _connectivityFailurePending;
+        private bool _waitingForConnectionRecovery;
+        private readonly SemaphoreSlim _refreshLock = new(1, 1);
+        private DotNetObjectReference<LoggedInLayout>? _tabVisibleReference;
+        private Task<long>? _tabVisibleSubscription;
         private bool _startupUpdateCheckRequested;
         private Task? _preferencesChangeTask;
 
         [Inject]
         protected ILostConnectionWorkflow LostConnectionWorkflow { get; set; } = default!;
+
+        [Inject]
+        protected IJSRuntime JSRuntime { get; set; } = default!;
 
         [Inject]
         protected IShellSessionWorkflow ShellSessionWorkflow { get; set; } = default!;
@@ -74,6 +84,9 @@ namespace Lantean.QBTMud.Layout
 
         [CascadingParameter(Name = "DrawerOpen")]
         public bool DrawerOpen { get; set; }
+
+        [CascadingParameter(Name = "DrawerOpenChanged")]
+        public EventCallback<bool> DrawerOpenChanged { get; set; }
 
         [CascadingParameter(Name = "TimerDrawerOpen")]
         public bool TimerDrawerOpen { get; set; }
@@ -169,8 +182,8 @@ namespace Lantean.QBTMud.Layout
 
             if (loadResult.Outcome == ShellSessionLoadOutcome.LostConnection)
             {
-                _startupRecoveryPending = false;
-                await LostConnectionWorkflow.MarkLostConnectionAsync();
+                _connectivityFailurePending = true;
+                _startupRecoveryPending = true;
                 return;
             }
 
@@ -197,6 +210,13 @@ namespace Lantean.QBTMud.Layout
             if (_refreshLoopTask is null && (IsAuthenticated || _startupRecoveryPending))
             {
                 StartRefreshLoop();
+            }
+
+            if (firstRender)
+            {
+                _tabVisibleReference = DotNetObjectReference.Create(this);
+                _tabVisibleSubscription = JSRuntime.SubscribeTabVisible(_tabVisibleReference).AsTask();
+                await _tabVisibleSubscription;
             }
 
             if (_locationChangeTask is not null && _locationChangeTask.IsCompleted)
@@ -272,7 +292,58 @@ namespace Lantean.QBTMud.Layout
             }
         }
 
-        private async Task<ManagedTimerTickResult> RefreshTickAsync(CancellationToken cancellationToken)
+        /// <summary>
+        /// Requests an immediate refresh when the tab becomes visible.
+        /// </summary>
+        /// <returns>A task that completes after the refresh attempt.</returns>
+        [JSInvokable]
+        public Task OnTabVisible()
+        {
+            return InvokeAsync(RefreshOnTabVisible);
+        }
+
+        private async Task RefreshOnTabVisible()
+        {
+            if (_disposedValue || _refreshLoopTask is null || _timerCancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var cancellationToken = _timerCancellationToken.Token;
+            try
+            {
+                await RefreshOnce(fromVisibility: true, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+            }
+        }
+
+        private Task<ManagedTimerTickResult> RefreshTickAsync(CancellationToken cancellationToken)
+        {
+            return RefreshOnce(fromVisibility: false, cancellationToken);
+        }
+
+        private async Task<ManagedTimerTickResult> RefreshOnce(bool fromVisibility, CancellationToken cancellationToken)
+        {
+            await _refreshLock.WaitAsync(cancellationToken);
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (_waitingForConnectionRecovery && !fromVisibility)
+                {
+                    return ManagedTimerTickResult.Continue;
+                }
+
+                return await RefreshSession(cancellationToken);
+            }
+            finally
+            {
+                _refreshLock.Release();
+            }
+        }
+
+        private async Task<ManagedTimerTickResult> RefreshSession(CancellationToken cancellationToken)
         {
             if (!IsAuthenticated)
             {
@@ -285,6 +356,7 @@ namespace Lantean.QBTMud.Layout
             }
 
             var refreshResult = await ShellSessionWorkflow.RefreshAsync(_requestId, MainData, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (refreshResult.Outcome == ShellSessionRefreshOutcome.AuthenticationRequired)
             {
                 await HandleAuthenticationFailureAsync(cancellationToken);
@@ -293,17 +365,16 @@ namespace Lantean.QBTMud.Layout
 
             if (refreshResult.Outcome == ShellSessionRefreshOutcome.LostConnection)
             {
-                await LostConnectionWorkflow.MarkLostConnectionAsync();
-                _timerCancellationToken.CancelIfNotDisposed();
-                await InvokeAsync(StateHasChanged);
-                return ManagedTimerTickResult.Stop;
+                return await HandlePollConnectivityFailure(cancellationToken);
             }
 
+            _connectivityFailurePending = false;
             if (refreshResult.Outcome == ShellSessionRefreshOutcome.RetryableFailure)
             {
                 return ManagedTimerTickResult.Continue;
             }
 
+            await RestoreConnection(cancellationToken);
             MainData = refreshResult.MainData;
             _requestId = refreshResult.RequestId;
 
@@ -329,6 +400,34 @@ namespace Lantean.QBTMud.Layout
             return ManagedTimerTickResult.Continue;
         }
 
+        private async Task<ManagedTimerTickResult> HandlePollConnectivityFailure(CancellationToken cancellationToken)
+        {
+            if (!_connectivityFailurePending)
+            {
+                _connectivityFailurePending = true;
+                return ManagedTimerTickResult.Continue;
+            }
+
+            if (!_waitingForConnectionRecovery)
+            {
+                _waitingForConnectionRecovery = true;
+                await _refreshTimer!.PauseAsync(cancellationToken);
+                await LostConnectionWorkflow.MarkLostConnectionAsync();
+            }
+
+            return ManagedTimerTickResult.Continue;
+        }
+
+        private async Task RestoreConnection(CancellationToken cancellationToken)
+        {
+            await LostConnectionWorkflow.MarkConnectionRestoredAsync();
+            if (_waitingForConnectionRecovery)
+            {
+                _waitingForConnectionRecovery = false;
+                await _refreshTimer!.ResumeAsync(cancellationToken);
+            }
+        }
+
         private async Task HandleAuthenticationFailureAsync(CancellationToken cancellationToken)
         {
             var forceLoginReload = _authConfirmed;
@@ -336,6 +435,7 @@ namespace Lantean.QBTMud.Layout
             _authConfirmed = false;
             _startupRecoveryPending = false;
 
+            await LostConnectionWorkflow.MarkConnectionRestoredAsync();
             await PendingDownloadWorkflow.ClearAsync(cancellationToken);
             _timerCancellationToken.CancelIfNotDisposed();
             await InvokeAsync(() => NavigationManager.NavigateTo("login", forceLoad: forceLoginReload));
@@ -477,9 +577,28 @@ namespace Lantean.QBTMud.Layout
                 return;
             }
 
+            _disposedValue = true;
             if (disposing)
             {
                 _timerCancellationToken.Cancel();
+                await _refreshLock.WaitAsync();
+                _refreshLock.Release();
+
+                if (_tabVisibleSubscription is not null)
+                {
+                    try
+                    {
+                        var subscriptionId = await _tabVisibleSubscription;
+                        await JSRuntime.UnsubscribeTabVisible(subscriptionId);
+                    }
+                    catch (JSDisconnectedException)
+                    {
+                    }
+                    finally
+                    {
+                        _tabVisibleReference?.Dispose();
+                    }
+                }
 
                 if (_pwaInstallPromptDelayTask is not null)
                 {
@@ -510,7 +629,6 @@ namespace Lantean.QBTMud.Layout
                 QBittorrentPreferencesStateService.Changed -= OnQBittorrentPreferencesChanged;
             }
 
-            _disposedValue = true;
         }
 
         public async ValueTask DisposeAsync()
@@ -522,6 +640,7 @@ namespace Lantean.QBTMud.Layout
         private async Task<ManagedTimerTickResult> RetryStartupTickAsync(CancellationToken cancellationToken)
         {
             var loadResult = await ShellSessionWorkflow.RecoverAsync(_requestId, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
             if (loadResult.Outcome == ShellSessionLoadOutcome.AuthenticationRequired)
             {
                 await HandleAuthenticationFailureAsync(cancellationToken);
@@ -530,13 +649,10 @@ namespace Lantean.QBTMud.Layout
 
             if (loadResult.Outcome == ShellSessionLoadOutcome.LostConnection)
             {
-                _startupRecoveryPending = false;
-                await LostConnectionWorkflow.MarkLostConnectionAsync();
-                _timerCancellationToken.CancelIfNotDisposed();
-                await InvokeAsync(StateHasChanged);
-                return ManagedTimerTickResult.Stop;
+                return await HandlePollConnectivityFailure(cancellationToken);
             }
 
+            _connectivityFailurePending = false;
             if (loadResult.Outcome == ShellSessionLoadOutcome.RetryableFailure)
             {
                 _startupRecoveryPending = true;
@@ -546,6 +662,7 @@ namespace Lantean.QBTMud.Layout
             _authConfirmed = true;
             await PendingDownloadWorkflow.CaptureFromUriAsync(NavigationManager.Uri, cancellationToken);
             await ApplyLoadResultAsync(loadResult, cancellationToken);
+            await RestoreConnection(cancellationToken);
             await InvokeAsync(StateHasChanged);
 
             return ManagedTimerTickResult.Continue;
@@ -567,6 +684,11 @@ namespace Lantean.QBTMud.Layout
             _startupUpdateCheckReady = loadResult.AppSettings is not null;
             _startupUpdateChecksEnabled = loadResult.AppSettings?.UpdateChecksEnabled ?? false;
             _startupDismissedReleaseTag = loadResult.AppSettings?.DismissedReleaseTag;
+
+            if (loadResult.RestoredDrawerOpen is { } drawerOpen)
+            {
+                await DrawerOpenChanged.InvokeAsync(drawerOpen);
+            }
 
             if (MainData is not null)
             {

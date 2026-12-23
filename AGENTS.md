@@ -52,6 +52,8 @@
 ## Coding and test standards
 - Source code rules and generation constraints live in `./src/AGENTS.md` (authoritative for code style, design, docs).
 - Unit test rules live in `./test/AGENTS.md` (authoritative for test structure, naming, mocks, coverage).
+- Implement Blazor component and application behaviour in C# and Razor. Outside host bootstrapping, use JavaScript only for required browser functionality with no suitable Blazor or MudBlazor API. Implement it in qbtmud's shared JavaScript interop layer.
+- Use MudBlazor components and their built-in styling options first. When custom CSS is required, scope it to the owning Razor component or create a component to own it.
 - If rules conflict, the deeper file (closer to the change) wins; otherwise, follow both.
 
 ## Line endings
